@@ -72,12 +72,13 @@ npx shadcn add namu112358/n-design-system/empty-state#0.9.1
 | `form-page` | 項目の多い入力画面。節の一覧と入力の進み具合を出し、未入力の項目だけに絞り込める。途中でも保存できる |
 | `settings-page` | 節ごとに入力欄と保存ボタンを並べた設定画面。変更できない人には、項目名と値だけを見せられる |
 | `list-page` | 見出し、追加ボタン、表を並べた一覧画面。読み込み中、0 件、読み込みの失敗の表示と、削除の前の確認が付く |
+| `next-steps` | ホームに置く案内。使い始めの準備(済みの数が出て、終わったら閉じる)と、使っている間の「次にやること」の両方に使える |
 
 画面のテンプレートは、名前に `Example` が付くもの(`AiWorkspaceExample` など)を表示すると、ダミーのデータで動きます。通信や保存は、`-example.tsx` のファイルを手本にアプリ側でつないでください。`app-shell` や `ai-workspace` の中に置くときは、画面名がヘッダーに出るので、`form-page`、`settings-page`、`list-page` の `title` を省きます。
 
 ### コンポーネントを増やすとき
 
-いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu、Field、Input、NumberInput、Textarea、NativeSelect、Checkbox、RadioGroup、Progress、Notice、Table、Badge、ConfirmDialog と、Tabs だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Tooltip や Sheet などは、上の部品が内部で使うだけなので公開していません。
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu、Field、Input、NumberInput、Textarea、NativeSelect、Checkbox、RadioGroup、Progress、Notice、Table、Badge、ConfirmDialog、Accordion と、Tabs だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Tooltip や Sheet などは、上の部品が内部で使うだけなので公開していません。
 
 ## テーマ
 
