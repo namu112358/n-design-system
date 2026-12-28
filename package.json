@@ -8,7 +8,8 @@
     "url": "git+https://github.com/namu112358/n-design-system.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -69,5 +70,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0"
-  }
+  },
+  "license": "MIT"
 }

@@ -70,3 +70,7 @@ PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)に
 5. 登録から 2 日以内に、`release.yml` から次の版を公開する
 
 Storybook の公開と VRT は、Actions のシークレット `CHROMATIC_PROJECT_TOKEN` を登録すると動きます。
+
+## ライセンス
+
+[MIT](LICENSE)。shadcn/ui をもとにした部分の表示は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあります。
