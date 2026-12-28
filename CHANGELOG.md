@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/namu112358/n-design-system/compare/0.9.1...0.10.0) (2026-12-28)
+
+
+### Features
+
+* ホームに置く案内のテンプレート next-steps を追加 ([#31](https://github.com/namu112358/n-design-system/issues/31)) ([588ec03](https://github.com/namu112358/n-design-system/commit/588ec03506bd7c33cc2a43ac1a6c1c4f5631de43))
+
 ## [0.9.1](https://github.com/namu112358/n-design-system/compare/0.9.0...0.9.1) (2026-12-28)
 
 
