@@ -22,7 +22,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: $/.github/actions/verify
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify
       - run: pnpm exec chromatic --auto-accept-changes
         if: env.CHROMATIC_PROJECT_TOKEN != ''
 

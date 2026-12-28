@@ -2,7 +2,7 @@ version: 2
 updates:
   # SHA で固定した GitHub Actions を更新する
   - package-ecosystem: github-actions
-    directories: ["/", "/.github/actions/verify"]
+    directory: /
     schedule:
       interval: monthly
     cooldown:

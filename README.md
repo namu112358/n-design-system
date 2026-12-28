@@ -54,6 +54,7 @@ pnpm install
 pnpm storybook   # カタログ
 pnpm test        # Story の動作とアクセシビリティの検査
 pnpm build
+pnpm verify      # CI と同じ検査をまとめて実行
 ```
 
 PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)にし、squash merge します。Release Please がタイトルから版と変更履歴を作ります。

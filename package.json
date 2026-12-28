@@ -34,7 +34,8 @@
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "check:registry": "node scripts/check-registry.mjs"
+    "check:registry": "node scripts/check-registry.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm check:registry && shadcn registry validate && pnpm --filter vite-app build"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
