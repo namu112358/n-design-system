@@ -34,11 +34,9 @@ import { Button } from "@n-design-system/ui";
 npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 ```
 
-### 含めていないコンポーネント
+### コンポーネントを増やすとき
 
-次のものは専用のライブラリに依存するため、パッケージに含めていません。必要なアプリで `npx shadcn add <名前>` を実行して取り込んでください。
-
-calendar、carousel、chart、code-block、command、input-otp、message-scroller、questionnaire、resizable、sonner(代わりに `Toaster` と `toast` があります)
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。
 
 ## テーマ
 

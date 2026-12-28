@@ -10,16 +10,6 @@ import {
 } from "./bubble.js";
 import { Button } from "./button.js";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./collapsible.js";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "./popover.js";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -240,36 +230,6 @@ export const Reactions = meta.story({
 });
 
 /**
- * Compose long content with Collapsible for show more interactions.
- */
-export const CollapsibleBubble = meta.story({
-  args: {
-    variant: "secondary",
-  },
-  render: (args) => (
-    <Collapsible className="flex flex-col gap-2">
-      <Bubble {...args}>
-        <BubbleContent>
-          The accessibility review found two focus states that were visually too
-          subtle in dark mode.
-        </BubbleContent>
-      </Bubble>
-      <CollapsibleContent>
-        <Bubble {...args}>
-          <BubbleContent>
-            I checked the dialog, menu, and drawer paths because each one
-            renders focusable controls inside an overlay.
-          </BubbleContent>
-        </Bubble>
-      </CollapsibleContent>
-      <CollapsibleTrigger className="w-fit text-sm underline underline-offset-4 hover:text-primary">
-        Show more
-      </CollapsibleTrigger>
-    </Collapsible>
-  ),
-});
-
-/**
  * Pair a bubble with Tooltip to reveal metadata on hover or focus.
  */
 export const TooltipBubble = meta.story({
@@ -287,27 +247,6 @@ export const TooltipBubble = meta.story({
         <TooltipContent>Read yesterday</TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  ),
-});
-
-/**
- * Pair a bubble with Popover to show additional detail on demand.
- */
-export const PopoverBubble = meta.story({
-  args: {
-    variant: "destructive",
-  },
-  render: (args) => (
-    <Popover>
-      <Bubble {...args}>
-        <BubbleContent render={<PopoverTrigger />}>
-          Failed to run the command.
-        </BubbleContent>
-      </Bubble>
-      <PopoverContent className="max-w-xs text-sm">
-        The process exited before Storybook finished loading.
-      </PopoverContent>
-    </Popover>
   ),
 });
 
@@ -332,39 +271,6 @@ export const ButtonInteraction = meta.story({
 
     await userEvent.click(button);
     expect(button).toHaveFocus();
-  },
-});
-
-/**
- * Verify collapsible bubble content can be expanded.
- */
-export const CollapsibleExpanded = meta.story({
-  tags: ["!dev", "!autodocs", "!manifest"],
-  args: {
-    variant: "secondary",
-  },
-  render: (args) => (
-    <Collapsible className="flex flex-col gap-2">
-      <Bubble {...args}>
-        <BubbleContent>The short summary is visible first.</BubbleContent>
-      </Bubble>
-      <CollapsibleContent>
-        <Bubble {...args}>
-          <BubbleContent>
-            The hidden implementation detail is now visible.
-          </BubbleContent>
-        </Bubble>
-      </CollapsibleContent>
-      <CollapsibleTrigger className="w-fit text-sm underline underline-offset-4 hover:text-primary">
-        Show more
-      </CollapsibleTrigger>
-    </Collapsible>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button", { name: /show more/i }));
-    expect(canvas.getByText(/hidden implementation detail/i)).toBeVisible();
   },
 });
 

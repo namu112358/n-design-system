@@ -1,6 +1,5 @@
 import preview from "../../.storybook/preview.js";
 import {
-  Check,
   CheckIcon,
   ChevronDownIcon,
   Code,
@@ -8,23 +7,14 @@ import {
   CornerDownLeft,
   CreditCardIcon,
   HelpCircle,
-  Info,
   InfoIcon,
-  Link2Icon,
-  LoaderIcon,
   MailIcon,
   MoreHorizontal,
   RefreshCcw,
   SearchIcon,
-  Star,
   StarIcon,
 } from "lucide-react";
-import * as React from "react";
 
-import {
-  ButtonGroup,
-  ButtonGroupText,
-} from "./button-group.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,13 +29,6 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "./input-group.js";
-import { Label } from "./label.js";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "./popover.js";
-import { Spinner } from "./spinner.js";
 import {
   Tooltip,
   TooltipContent,
@@ -146,98 +129,6 @@ export const WithText = meta.story({
       </InputGroup>
     </div>
   ),
-});
-
-/**
- * Add buttons to perform actions within the input group.
- */
-export const WithButtons = meta.story({
-  parameters: { a11y: { test: "error" } },
-  render: (args) => {
-    const [isCopied, setIsCopied] = React.useState(false);
-    const [isFavorite, setIsFavorite] = React.useState(false);
-
-    const copyToClipboard = (text: string) => {
-      navigator.clipboard.writeText(text);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    };
-
-    return (
-      <div className="grid w-full max-w-sm gap-6">
-        <InputGroup {...args}>
-          <InputGroupInput placeholder="https://x.com/shadcn" readOnly />
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              aria-label="Copy"
-              title="Copy"
-              size="icon-xs"
-              nativeButton
-              onClick={() => {
-                copyToClipboard("https://x.com/shadcn");
-              }}
-            >
-              {isCopied ? <Check /> : <Copy />}
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
-        <InputGroup className="[--radius:9999px]">
-          <Popover>
-            <InputGroupAddon>
-              <PopoverTrigger
-                aria-label="Connection details"
-                nativeButton
-                render={
-                  <InputGroupButton
-                    variant="secondary"
-                    size="icon-xs"
-                    nativeButton
-                  />
-                }
-              >
-                <Info />
-              </PopoverTrigger>
-            </InputGroupAddon>
-            <PopoverContent
-              align="start"
-              className="flex flex-col gap-1 rounded-xl text-sm"
-            >
-              <p className="font-medium">Your connection is not secure.</p>
-              <p>
-                You should not enter any sensitive information on this site.
-              </p>
-            </PopoverContent>
-          </Popover>
-          <InputGroupAddon className="pl-1.5 text-muted-foreground">
-            https://
-          </InputGroupAddon>
-          <InputGroupInput id="input-secure-19" aria-label="Website address" />
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              aria-label="Favorite"
-              aria-pressed={isFavorite}
-              onClick={() => setIsFavorite(!isFavorite)}
-              size="icon-xs"
-              nativeButton
-            >
-              <Star
-                data-favorite={isFavorite}
-                className="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
-              />
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
-        <InputGroup {...args}>
-          <InputGroupInput placeholder="Type to search..." />
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton variant="secondary" nativeButton>
-              Search
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
-      </div>
-    );
-  },
 });
 
 /**
@@ -353,88 +244,6 @@ export const WithTextarea = meta.story({
 });
 
 /**
- * Show loading indicators while processing input.
- */
-export const WithSpinner = meta.story({
-  // 無効な欄の説明文は、WCAG のコントラスト基準の対象外
-  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
-  render: (args) => (
-    <div className="grid w-full max-w-sm gap-4">
-      <InputGroup {...args} data-disabled>
-        <InputGroupInput placeholder="Searching..." disabled />
-        <InputGroupAddon align="inline-end">
-          <Spinner />
-        </InputGroupAddon>
-      </InputGroup>
-      <InputGroup data-disabled>
-        <InputGroupInput placeholder="Processing..." disabled />
-        <InputGroupAddon>
-          <Spinner />
-        </InputGroupAddon>
-      </InputGroup>
-      <InputGroup>
-        <InputGroupInput placeholder="Saving changes..." disabled />
-        <InputGroupAddon align="inline-end">
-          <InputGroupText>Saving...</InputGroupText>
-          <Spinner />
-        </InputGroupAddon>
-      </InputGroup>
-      <InputGroup>
-        <InputGroupInput placeholder="Refreshing data..." disabled />
-        <InputGroupAddon>
-          <LoaderIcon className="animate-spin" />
-        </InputGroupAddon>
-        <InputGroupAddon align="inline-end">
-          <InputGroupText className="text-muted-foreground">
-            Please wait...
-          </InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-    </div>
-  ),
-});
-
-/**
- * Add labels within input groups to improve accessibility.
- */
-export const WithLabels = meta.story({
-  render: (args) => (
-    <div className="grid w-full max-w-sm gap-4">
-      <TooltipProvider>
-        <InputGroup {...args}>
-          <InputGroupInput id="email" placeholder="shadcn" />
-          <InputGroupAddon>
-            <Label htmlFor="email">@</Label>
-          </InputGroupAddon>
-        </InputGroup>
-        <InputGroup {...args}>
-          <InputGroupInput id="email-2" placeholder="shadcn@vercel.com" />
-          <InputGroupAddon align="block-start">
-            <Label htmlFor="email-2" className="text-foreground">
-              Email
-            </Label>
-            <Tooltip>
-              <InputGroupButton
-                render={<TooltipTrigger />}
-                variant="ghost"
-                aria-label="Help"
-                className="ml-auto rounded-full"
-                size="icon-xs"
-              >
-                <InfoIcon />
-              </InputGroupButton>
-              <TooltipContent>
-                <p>We'll use this to send you notifications</p>
-              </TooltipContent>
-            </Tooltip>
-          </InputGroupAddon>
-        </InputGroup>
-      </TooltipProvider>
-    </div>
-  ),
-});
-
-/**
  * Pair input groups with dropdown menus for complex interactions.
  */
 export const WithDropdowns = meta.story({
@@ -482,28 +291,6 @@ export const WithDropdowns = meta.story({
           </DropdownMenu>
         </InputGroupAddon>
       </InputGroup>
-    </div>
-  ),
-});
-
-/**
- * Wrap input groups with button groups to create prefixes and suffixes.
- */
-export const WithButtonGroup = meta.story({
-  render: (args) => (
-    <div className="grid w-full max-w-sm gap-6">
-      <ButtonGroup>
-        <ButtonGroupText render={<Label htmlFor="url" />}>
-          https://
-        </ButtonGroupText>
-        <InputGroup {...args}>
-          <InputGroupInput id="url" />
-          <InputGroupAddon align="inline-end">
-            <Link2Icon />
-          </InputGroupAddon>
-        </InputGroup>
-        <ButtonGroupText>.com</ButtonGroupText>
-      </ButtonGroup>
     </div>
   ),
 });
