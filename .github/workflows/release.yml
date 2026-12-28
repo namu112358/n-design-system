@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/verify
+      - uses: $/.github/actions/verify
       - run: pnpm exec chromatic --auto-accept-changes
         if: env.CHROMATIC_PROJECT_TOKEN != ''
 
