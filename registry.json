@@ -51,6 +51,30 @@
       ]
     },
     {
+      "name": "form-page",
+      "type": "registry:component",
+      "title": "Form Page",
+      "description": "節の一覧、入力の進み具合、未入力の絞り込み、いつも見える保存ボタンを備えた、項目の多い入力画面のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.8.1",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/form-page/form-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/form-page/form-page-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/form-page/form-page-example.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "settings-page",
       "type": "registry:component",
       "title": "Settings Page",
