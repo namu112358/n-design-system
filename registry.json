@@ -97,7 +97,7 @@
       "name": "list-page",
       "type": "registry:component",
       "title": "List Page",
-      "description": "見出し、追加ボタン、表と、読み込み中・0 件・失敗の表示をそろえた一覧画面のひな型",
+      "description": "見出し、追加ボタン、表と、読み込み中・0 件・失敗の表示をそろえた一覧画面のひな型。検索、絞り込み、並べ替え、行の詳細が付いた台帳にもできる",
       "dependencies": [
         "@n-design-system/ui@0.10.0",
         "lucide-react@^1.96.0"
@@ -109,6 +109,14 @@
         },
         {
           "path": "registry/list-page/list-page-example.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/list-page/list-page-records.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/list-page/list-page-records-example.tsx",
           "type": "registry:component"
         }
       ]
