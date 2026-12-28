@@ -31,28 +31,8 @@ export function AiWorkspaceChat({
   onToggleSide,
   className = "",
 }: AiWorkspaceChatProps) {
-  const [draft, setDraft] = useState("");
-  const logRef = useRef<HTMLDivElement>(null);
-  const canSend = draft.trim() !== "" && !isResponding;
-
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, isResponding]);
-
-  function send() {
-    if (!canSend) return;
-    onSend(draft.trim());
-    setDraft("");
-  }
-
-  function handleKeyDown(event: KeyboardEvent) {
-    // 日本語の変換を確定する Enter では送らない。Safari は確定時に isComposing が false になるので keyCode も見る
-    const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
-    if (event.key !== "Enter" || event.shiftKey || isComposing) return;
-    event.preventDefault();
-    send();
-  }
+  const sideLabel = side === "left" ? "チャットを右に移す" : "チャットを左に移す";
+  const SideIcon = side === "left" ? PanelRightIcon : PanelLeftIcon;
 
   return (
     <section aria-label="AI チャット" className={`min-w-0 flex-col ${className}`}>
@@ -63,67 +43,103 @@ export function AiWorkspaceChat({
           variant="ghost"
           size="icon-sm"
           className="hidden lg:inline-flex"
-          aria-label={side === "left" ? "チャットを右に移す" : "チャットを左に移す"}
-          title={side === "left" ? "チャットを右に移す" : "チャットを左に移す"}
+          aria-label={sideLabel}
+          title={sideLabel}
           onClick={onToggleSide}
         >
-          {side === "left" ? <PanelRightIcon /> : <PanelLeftIcon />}
+          <SideIcon />
         </Button>
       </div>
-
-      <div
-        ref={logRef}
-        role="log"
-        aria-label="会話"
-        tabIndex={0}
-        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-3"
-      >
-        {messages.length === 0 && !isResponding && (
-          <p className="text-muted-foreground m-auto text-sm">何をお手伝いしましょうか?</p>
-        )}
-        {messages.map((message) => (
-          <Bubble
-            key={message.id}
-            variant={message.role === "user" ? "secondary" : "ghost"}
-            align={message.role === "user" ? "end" : "start"}
-          >
-            <BubbleContent className="whitespace-pre-wrap">{message.text}</BubbleContent>
-          </Bubble>
-        ))}
-        {isResponding && <p className="text-muted-foreground animate-pulse text-sm">考えています…</p>}
-      </div>
-
-      <form
-        className="shrink-0 p-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-      >
-        <InputGroup>
-          <InputGroupTextarea
-            aria-label="メッセージ"
-            placeholder="メッセージを入力"
-            className="max-h-40"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          <InputGroupAddon align="block-end">
-            {/* disabled にすると InputGroup が入力欄ごと無効の見た目にするので、aria-disabled を使う */}
-            <InputGroupButton
-              type="submit"
-              variant="default"
-              size="icon-sm"
-              className="ml-auto aria-disabled:opacity-50"
-              aria-label="送信"
-              aria-disabled={!canSend}
-            >
-              <ArrowUpIcon />
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
-      </form>
+      <ChatLog messages={messages} isResponding={isResponding} />
+      <ChatComposer isResponding={isResponding} onSend={onSend} />
     </section>
+  );
+}
+
+function ChatLog({ messages, isResponding }: Pick<AiWorkspaceChatProps, "messages" | "isResponding">) {
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, isResponding]);
+
+  return (
+    <div
+      ref={logRef}
+      role="log"
+      aria-label="会話"
+      tabIndex={0}
+      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-3"
+    >
+      {messages.length === 0 && (
+        <p className="text-muted-foreground m-auto text-sm">何をお手伝いしましょうか?</p>
+      )}
+      {messages.map((message) => (
+        <Bubble
+          key={message.id}
+          variant={message.role === "user" ? "secondary" : "ghost"}
+          align={message.role === "user" ? "end" : "start"}
+        >
+          <BubbleContent className="whitespace-pre-wrap">{message.text}</BubbleContent>
+        </Bubble>
+      ))}
+      {isResponding && <p className="text-muted-foreground animate-pulse text-sm">考えています…</p>}
+    </div>
+  );
+}
+
+function isSendKey(event: KeyboardEvent) {
+  if (event.key !== "Enter" || event.shiftKey) return false;
+  // 日本語の変換を確定する Enter では送らない。Safari は確定時に isComposing が false になるので keyCode も見る
+  return !event.nativeEvent.isComposing && event.keyCode !== 229;
+}
+
+function ChatComposer({ isResponding, onSend }: Pick<AiWorkspaceChatProps, "isResponding" | "onSend">) {
+  const [draft, setDraft] = useState("");
+  const canSend = draft.trim() !== "" && !isResponding;
+
+  function send() {
+    if (!canSend) return;
+    onSend(draft.trim());
+    setDraft("");
+  }
+
+  return (
+    <form
+      className="shrink-0 p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+    >
+      <InputGroup>
+        <InputGroupTextarea
+          aria-label="メッセージ"
+          placeholder="メッセージを入力"
+          className="max-h-40"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (!isSendKey(event)) return;
+            event.preventDefault();
+            send();
+          }}
+        />
+        <InputGroupAddon align="block-end">
+          {/* disabled にすると InputGroup が入力欄ごと無効の見た目にするので、aria-disabled を使う */}
+          <InputGroupButton
+            type="submit"
+            variant="default"
+            size="icon-sm"
+            className="ml-auto aria-disabled:opacity-50"
+            aria-label="送信"
+            aria-disabled={!canSend}
+          >
+            <ArrowUpIcon />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
   );
 }
