@@ -1,8 +1,11 @@
+import { Button, buttonVariants } from "@n-design-system/ui";
 import { CalendarIcon, HouseIcon, SettingsIcon } from "lucide-react";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 
 import preview from "../../.storybook/preview";
 import { AppShell } from "../app-shell/app-shell";
+import { NextSteps } from "./next-steps";
 import { SetupStepsExample, TaskStepsExample } from "./next-steps-example";
 
 const meta = preview.meta({
@@ -92,9 +95,70 @@ export const Advance = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "日時を決める" }));
     await userEvent.click(await canvas.findByRole("button", { name: "公開の前に確かめる" }));
     await waitFor(() => expect(canvas.getByText("準備ができました")).toHaveFocus());
+    await expect(canvas.queryByRole("heading", { level: 3 })).toBeNull();
 
     await userEvent.click(canvas.getByRole("button", { name: "この案内を閉じる" }));
     await expect(canvas.queryByRole("region")).toBeNull();
+  },
+});
+
+/** 主なボタンを、画面を開くリンクにしたとき */
+export const LinkAction = meta.story({
+  render: () => (
+    <NextSteps
+      title="次にやること"
+      steps={[
+        {
+          id: "requests",
+          title: "申込に返事をする",
+          description: "返事をするまで、予約は決まりません。",
+          isDone: false,
+          actions: (
+            <a href="#requests" data-slot="button" className={buttonVariants()}>
+              申込を見る
+            </a>
+          ),
+        },
+      ]}
+      done={{ title: "いまやることはありません" }}
+    />
+  ),
+  play: async ({ canvas }) => {
+    // 本文のリンクの色と下線は、ボタンに付かない
+    const link = canvas.getByRole("link", { name: "申込を見る" });
+    await expect(getComputedStyle(link).textDecorationLine).toBe("none");
+    const color = getComputedStyle(link).color;
+    await userEvent.hover(link);
+    await waitFor(() => expect(link.getAnimations()).toHaveLength(0));
+    await expect(getComputedStyle(link).color).toBe(color);
+  },
+});
+
+function RemovedWhenDone() {
+  const [ids, setIds] = useState(["1 つ目", "2 つ目"]);
+  return (
+    <NextSteps
+      title="次にやること"
+      steps={ids.map((id) => ({
+        id,
+        title: id,
+        description: "済むと、一覧から外れます。",
+        isDone: false,
+        actions: <Button onClick={() => setIds(ids.filter((other) => other !== id))}>済みにする</Button>,
+      }))}
+      done={{ title: "いまやることはありません" }}
+    />
+  );
+}
+
+/** 済んだものを、アプリが一覧から外すとき */
+export const Removed = meta.story({
+  render: () => <RemovedWhenDone />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "済みにする" }));
+    await waitFor(() => expect(canvas.getByRole("button", { name: "まだ 2 つ目" })).toHaveFocus());
+    await userEvent.click(canvas.getByRole("button", { name: "済みにする" }));
+    await waitFor(() => expect(canvas.getByText("いまやることはありません")).toHaveFocus());
   },
 });
 

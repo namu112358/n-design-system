@@ -133,7 +133,7 @@ function SectionNav({ sections }: Pick<FormPageProps, "sections">) {
 function SectionStatus({ remaining, errorCount }: Pick<FormPageSectionState, "remaining" | "errorCount">) {
   if (errorCount > 0) return <span className="text-destructive shrink-0 text-xs">直す所 {errorCount}</span>;
   if (remaining > 0) return <span className="text-muted-foreground shrink-0 text-xs">残り {remaining}</span>;
-  return <CircleCheckIcon role="img" aria-label="入力済み" className="text-primary size-4 shrink-0" />;
+  return <CircleCheckIcon role="img" aria-label="入力済み" className="text-success size-4 shrink-0" />;
 }
 
 type FormPageSectionProps = { id: string; title: string; description?: string; children: ReactNode };

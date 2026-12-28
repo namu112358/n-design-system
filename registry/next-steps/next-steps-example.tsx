@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@n-design-system/ui";
+import { Button, buttonVariants } from "@n-design-system/ui";
 import {
   BellIcon,
   BookOpenIcon,
@@ -118,7 +118,7 @@ function useSteps(items: Item[], initialDoneIds: string[], canEdit: boolean): Ne
       image: icons && <SampleImage icons={icons} />,
       actions: canEdit && (
         <>
-          {/* 本物では画面を開くリンクにする。手本では、押すと済みになる */}
+          {/* 本物では、下の「詳しい説明」と同じ書き方で、画面を開くリンクにする。手本では、押すと済みになる */}
           <Button
             variant={isDone ? "outline" : "default"}
             onClick={() => setDoneIds((current) => [...new Set([...current, item.id])])}
@@ -126,10 +126,10 @@ function useSteps(items: Item[], initialDoneIds: string[], canEdit: boolean): Ne
             {actionLabel}
           </Button>
           {helpHref && (
-            <Button variant="ghost" nativeButton={false} render={<a href={helpHref} />}>
+            <a href={helpHref} data-slot="button" className={buttonVariants({ variant: "ghost" })}>
               <BookOpenIcon data-icon="inline-start" aria-hidden />
               詳しい説明
-            </Button>
+            </a>
           )}
         </>
       ),
