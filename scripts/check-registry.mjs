@@ -15,11 +15,11 @@ const errors = registry.items.flatMap((item) =>
 
 // 検証用アプリの複製が、テンプレートの原本とずれていないこと
 const text = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-if (
-  text("../registry/empty-state/empty-state.tsx") !==
-  text("../examples/vite-app/src/components/empty-state.tsx")
-) {
-  errors.push("empty-state: examples/vite-app の複製が原本と異なります");
+for (const { path } of registry.items.flatMap((item) => item.files)) {
+  const name = path.split("/").at(-1);
+  if (text(`../${path}`) !== text(`../examples/vite-app/src/components/${name}`)) {
+    errors.push(`${name}: examples/vite-app の複製が原本と異なります`);
+  }
 }
 
 if (errors.length > 0) {

@@ -34,6 +34,13 @@ import { Button } from "@n-design-system/ui";
 npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 ```
 
+| テンプレート | 内容 |
+| --- | --- |
+| `empty-state` | データがまだないときの画面 |
+| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替えと開閉ができる |
+
+`ai-workspace` は `AiWorkspaceExample` を表示すると、ダミーのデータで動きます。AI との通信や履歴の保存は、`ai-workspace-example.tsx` を手本にアプリ側でつないでください。
+
 ### 含めていないコンポーネント
 
 次のものは専用のライブラリに依存するため、パッケージに含めていません。必要なアプリで `npx shadcn add <名前>` を実行して取り込んでください。

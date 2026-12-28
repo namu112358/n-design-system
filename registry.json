@@ -17,6 +17,34 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "ai-workspace",
+      "type": "registry:component",
+      "title": "AI Workspace",
+      "description": "サイドバー、ヘッダー、AI チャット欄、アプリ画面を並べた SaaS の画面のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.1.0",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ai-workspace/ai-workspace.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-sidebar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
