@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/namu112358/n-design-system/compare/v0.2.0...v0.3.0) (2026-12-28)
+
+
+### Features
+
+* Sidebar、InputGroup、Bubble、DropdownMenu を追加する ([#8](https://github.com/namu112358/n-design-system/issues/8)) ([79f6aeb](https://github.com/namu112358/n-design-system/commit/79f6aeb700b13691cbdd10c5c028bdddab24cd11))
+
 ## [0.2.0](https://github.com/namu112358/n-design-system/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 
