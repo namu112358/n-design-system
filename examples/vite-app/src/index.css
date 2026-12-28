@@ -3,9 +3,9 @@
 
 /* アプリ独自のテーマ。変数の値だけを上書きする */
 :root {
-  --primary: oklch(0.45 0.2 265);
+  --primary: oklch(0.43 0.11 155);
 }
 
 .dark {
-  --primary: oklch(0.8 0.12 265);
+  --primary: oklch(0.8 0.15 155);
 }

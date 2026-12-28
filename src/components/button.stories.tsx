@@ -37,6 +37,7 @@ export const Destructive: Story = { args: { variant: "destructive", children: "�
 export const Link: Story = { args: { variant: "link" } };
 
 export const Dark: Story = { globals: { theme: "dark" } };
+export const DarkLink: Story = { args: { variant: "link" }, globals: { theme: "dark" } };
 export const DarkDestructive: Story = {
   args: { variant: "destructive", children: "削除する" },
   globals: { theme: "dark" },
