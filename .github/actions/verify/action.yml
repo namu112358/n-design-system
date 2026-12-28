@@ -1,0 +1,27 @@
+name: Verify
+description: 依存の導入、型検査、テスト、ビルド、テンプレートの検査を行う
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: pnpm exec playwright install --with-deps chromium
+      shell: bash
+    - run: pnpm typecheck
+      shell: bash
+    - run: pnpm test
+      shell: bash
+    - run: pnpm build
+      shell: bash
+    - run: pnpm check:registry
+      shell: bash
+    - run: pnpm exec shadcn registry validate
+      shell: bash
+    - run: pnpm --filter vite-app build
+      shell: bash

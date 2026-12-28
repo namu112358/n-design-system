@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@n-design-system/ui/styles.css";
+
+/* アプリ独自のテーマ。変数の値だけを上書きする */
+:root {
+  --primary: oklch(0.45 0.2 265);
+}
+
+.dark {
+  --primary: oklch(0.8 0.12 265);
+}

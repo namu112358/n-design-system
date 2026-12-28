@@ -1,0 +1,32 @@
+name: Chromatic
+
+# main は release.yml が公開する
+on:
+  push:
+    branches-ignore: [main, "dependabot/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+    env:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+      - uses: actions/setup-node@v6
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+      - run: pnpm exec chromatic --exit-zero-on-changes
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
