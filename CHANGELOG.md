@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/namu112358/n-design-system/compare/0.7.0...0.8.0) (2026-12-28)
+
+
+### Features
+
+* 管理画面の枠のテンプレート app-shell を追加する ([#25](https://github.com/namu112358/n-design-system/issues/25)) ([9c4e994](https://github.com/namu112358/n-design-system/commit/9c4e9940cec3ca48fc2788c759dc47b3a0658868))
+* 選択中を青い下線で示す Tabs を追加する ([#18](https://github.com/namu112358/n-design-system/issues/18)) ([a2ef665](https://github.com/namu112358/n-design-system/commit/a2ef66581e4f39783005972efa70784b4f4bd64a))
+
 ## [0.7.0](https://github.com/namu112358/n-design-system/compare/0.6.1...0.7.0) (2026-12-28)
 
 
