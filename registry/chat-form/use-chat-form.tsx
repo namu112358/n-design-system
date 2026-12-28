@@ -228,61 +228,86 @@ function start({ initialValues = {}, greeting, ...rules }: ChatFormOptions, valu
   return show(ask(rules, state), findAsking(rules, state)?.id);
 }
 
+/** いま聞いている項目を見せる */
+const revealAsking = (rules: Rules, state: State) => show(state, findAsking(rules, state)?.id);
+
+function edit(rules: Rules, state: State, key: string, value: FormValue): State {
+  const field = rules.fields.find((item) => keysOf(item).includes(key));
+  if (!field) return state;
+  const isEditing = state.editing?.fieldId === field.id;
+  const next: State = {
+    ...state,
+    values: { ...state.values, [key]: value },
+    sources: { ...state.sources, [key]: undefined },
+    skipped: state.skipped.filter((id) => id !== field.id),
+    history: forget(state.history, key),
+    editing: isEditing ? state.editing : { fieldId: field.id, before: pick(state.values, keysOf(field)) },
+  };
+  return isTyped(field) ? next : ask(rules, settle(rules, next));
+}
+
+function answer(rules: Rules, state: State, values: FormValues): State {
+  const field = findAsking(rules, state);
+  if (!field) return state;
+  const text = formatValue(field, values[field.id]) || "入力しました";
+  const next = fill(rules, push(state, { role: "user", text }), values).state;
+  return revealAsking(rules, ask(rules, next));
+}
+
+function skip(rules: Rules, state: State): State {
+  const field = findAsking(rules, state);
+  if (!field) return state;
+  const next = push(state, { role: "user", text: "あとで入れる" });
+  return revealAsking(rules, ask(rules, { ...next, skipped: [...state.skipped, field.id] }));
+}
+
+function undo(rules: Rules, state: State): State {
+  const before = state.history.at(-1);
+  if (!before) return state;
+  const labels = quote(rules.fields.filter((field) => keysOf(field).some((key) => key in before)));
+  const next: State = {
+    ...push(state, { role: "note", text: `${labels}を、入れる前に戻しました` }),
+    values: { ...state.values, ...before },
+    sources: { ...state.sources, ...Object.fromEntries(Object.keys(before).map((key) => [key, undefined])) },
+    history: state.history.slice(0, -1),
+  };
+  return revealAsking(rules, ask(rules, next));
+}
+
+function leaveField(rules: Rules, state: State, leavesForm: boolean): State {
+  if (!state.editing) return state;
+  const next = ask(rules, settle(rules, state));
+  return leavesForm ? revealAsking(rules, next) : next;
+}
+
+/** 値を残したまま、会話を最初から始める */
+function restart(options: ChatFormOptions, state: State): State {
+  const next = start(options, state.values);
+  return { ...next, sources: state.sources, reveal: { ...next.reveal, count: state.reveal.count + 1 } };
+}
+
 function reduce(options: ChatFormOptions, state: State, action: Action): State {
-  const revealAsking = (next: State) => show(next, findAsking(options, next)?.id);
   switch (action.type) {
-    case "edit": {
-      const field = options.fields.find((item) => keysOf(item).includes(action.key));
-      if (!field) return state;
-      const isEditing = state.editing?.fieldId === field.id;
-      const next: State = {
-        ...state,
-        values: { ...state.values, [action.key]: action.value },
-        sources: { ...state.sources, [action.key]: undefined },
-        skipped: state.skipped.filter((id) => id !== field.id),
-        history: forget(state.history, action.key),
-        editing: isEditing ? state.editing : { fieldId: field.id, before: pick(state.values, keysOf(field)) },
-      };
-      return isTyped(field) ? next : ask(options, settle(options, next));
-    }
-    case "settle": {
-      if (!state.editing) return state;
-      const next = ask(options, settle(options, state));
-      return action.leavesForm ? revealAsking(next) : next;
-    }
+    case "edit":
+      return edit(options, state, action.key, action.value);
+    case "settle":
+      return leaveField(options, state, action.leavesForm);
     case "say":
       return push(state, { role: "user", text: action.text });
-    case "answer": {
-      const field = findAsking(options, state);
-      if (!field) return state;
-      const text = formatValue(field, action.values[field.id]) || "入力しました";
-      return revealAsking(ask(options, fill(options, push(state, { role: "user", text }), action.values).state));
-    }
+    case "answer":
+      return answer(options, state, action.values);
     case "reply":
       return applyReply(options, state, action);
-    case "skip": {
-      const field = findAsking(options, state);
-      if (!field) return state;
-      const next = push(state, { role: "user", text: "あとで入れる" });
-      return revealAsking(ask(options, { ...next, skipped: [...state.skipped, field.id] }));
-    }
-    case "undo": {
-      const before = state.history.at(-1);
-      if (!before) return state;
-      const labels = quote(options.fields.filter((field) => keysOf(field).some((key) => key in before)));
-      const next = push(state, { role: "note", text: `${labels}を、入れる前に戻しました` });
-      const sources = { ...state.sources, ...Object.fromEntries(Object.keys(before).map((key) => [key, undefined])) };
-      const values = { ...state.values, ...before };
-      return revealAsking(ask(options, { ...next, values, sources, history: state.history.slice(0, -1) }));
-    }
-    case "restart": {
-      const next = start(options, state.values);
-      return { ...next, sources: state.sources, reveal: { ...next.reveal, count: state.reveal.count + 1 } };
-    }
+    case "skip":
+      return skip(options, state);
+    case "undo":
+      return undo(options, state);
+    case "restart":
+      return restart(options, state);
     case "confirm":
       return { ...state, sources: {} };
     case "reveal":
-      return revealAsking(state);
+      return revealAsking(options, state);
   }
 }
 

@@ -99,7 +99,8 @@ async function reply(text: string, { field }: { field?: FieldDef }): Promise<Cha
     ? text
         .slice(named.label.length)
         .replace(/^[\sをはが、:：]+/, "")
-        .replace(/\s*に(して|変えて|変更して|直して)(ください)?。?$/, "")
+        .replace(/に(して|変えて|変更して|直して)(ください)?。?$/, "")
+        .trim()
     : text;
   const value = readValue(target, words);
   if (isEmpty(value)) {
