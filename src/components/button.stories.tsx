@@ -10,9 +10,9 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "secondary", "outline", "ghost", "destructive"],
+      options: ["default", "secondary", "outline", "ghost", "destructive", "link"],
     },
-    size: { control: "select", options: ["sm", "default", "lg", "icon"] },
+    size: { control: "select", options: ["xs", "sm", "default", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"] },
   },
 } satisfies Meta<typeof Button>;
 
@@ -25,7 +25,7 @@ export const Default: Story = {
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledOnce();
     // Tailwind のクラスが実際に効いていること
-    await expect(getComputedStyle(button).height).toBe("36px");
+    await expect(getComputedStyle(button).height).toBe("32px");
   },
 };
 
@@ -34,7 +34,13 @@ export const Outline: Story = { args: { variant: "outline" } };
 export const Ghost: Story = { args: { variant: "ghost" } };
 export const Destructive: Story = { args: { variant: "destructive", children: "削除する" } };
 
+export const Link: Story = { args: { variant: "link" } };
+
 export const Dark: Story = { globals: { theme: "dark" } };
+export const DarkDestructive: Story = {
+  args: { variant: "destructive", children: "削除する" },
+  globals: { theme: "dark" },
+};
 
 export const Disabled: Story = {
   args: { disabled: true },
