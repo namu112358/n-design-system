@@ -1,0 +1,44 @@
+# 自動でマージするのは次の 2 種類
+# - リポジトリの所有者と Dependabot の PR(検査の合格後。止めたいときは draft にする)
+# - Release Please のリリース用 PR
+# 外部の人の PR は対象外で、手動でマージする
+merge_queue:
+  max_parallel_checks: 1
+
+queue_rules:
+  # GITHUB_TOKEN で作られた PR の CI は承認待ちで止まるため、検査を条件にしない。
+  # 中身は版と変更履歴の更新だけで、マージ後に release.yml が検査してから公開する。
+  - name: release
+    merge_method: squash
+    batch_size: 1
+    commit_message_format:
+      title: pr-title
+      body: empty
+    queue_conditions:
+      - base = main
+      - author = github-actions[bot]
+      - head ~= ^release-please--
+
+  - name: default
+    merge_method: squash
+    batch_size: 1
+    # タイトルが変更履歴になる。本文は Release Please が誤って解釈しないように入れない
+    commit_message_format:
+      title: pr-title
+      body: empty
+    queue_conditions:
+      - base = main
+      - check-success = title
+      - check-success = test
+      - check-success = qlty check
+
+merge_protections_settings:
+  auto_merge_conditions:
+    - base = main
+    - -draft
+    - or:
+        - author = namu112358
+        - author = dependabot[bot]
+        - and:
+            - author = github-actions[bot]
+            - head ~= ^release-please--
