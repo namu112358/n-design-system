@@ -30,7 +30,7 @@ export type ChatFormOptions = {
   greeting: string;
   /** 項目ごとの聞き方と、ボタンで出す返事の候補。省いた項目は、項目名で聞く */
   questions?: Record<string, { text: string; suggestions?: string[] } | undefined>;
-  /** 値の間違いを、キーごとに返す。チャットから入る値は、間違いがあると欄に入れない */
+  /** 値の間違いを、キーごとに返す。AI の返答の値は、間違いがあると欄に入れない */
   check?: (values: FormValues) => Record<string, string | undefined>;
   /** 入力欄に書かれた文への返答。field は、いま聞いている項目 */
   reply: (text: string, context: { field?: FieldDef; values: FormValues }) => Promise<ChatFormReply>;
@@ -167,16 +167,25 @@ function show(state: State, fieldId?: string): State {
 /** チャットから値を入れる。項目にない値と、間違いのある値は入れない */
 function fill(rules: Rules, state: State, incoming: FormValues, source?: string) {
   const { fields, check } = rules;
-  const merged = { ...state.values, ...incoming };
-  const errors = check?.(merged) ?? {};
   const touched = fields.filter((field) => keysOf(field).some((key) => key in incoming));
-  const isValid = (field: FieldDef) =>
-    isVisible(field, merged) &&
-    keysOf(field).every((key) => !(key in incoming) || (accepts(field, incoming[key]) && !errors[key]));
-  const filled = touched.filter(isValid);
-  const rejected = touched
-    .filter((field) => !filled.includes(field))
-    .map((field) => ({ field, reason: keysOf(field).map((key) => key in incoming && errors[key]).find(Boolean) }));
+  const reasons = new Map<FieldDef, string | undefined>();
+  let filled = touched;
+  // 入れない値があると、ほかの値の間違いも変わるので、入れる値だけで確かめ直す
+  for (let isSettled = false; !isSettled; ) {
+    const merged = { ...state.values, ...pick(incoming, filled.flatMap(keysOf).filter((key) => key in incoming)) };
+    const errors = check?.(merged) ?? {};
+    const isValid = (field: FieldDef) =>
+      isVisible(field, merged) &&
+      keysOf(field).every((key) => !(key in incoming) || (accepts(field, incoming[key]) && !errors[key]));
+    const next = filled.filter(isValid);
+    for (const field of filled) {
+      const wrongKey = keysOf(field).find((key) => key in incoming && errors[key]);
+      if (!next.includes(field)) reasons.set(field, wrongKey && errors[wrongKey]);
+    }
+    isSettled = next.length === filled.length;
+    filled = next;
+  }
+  const rejected = [...reasons].map(([field, reason]) => ({ field, reason }));
 
   const keys = filled.flatMap(keysOf).filter((key) => key in incoming);
   if (keys.length === 0) return { state, filled, rejected };

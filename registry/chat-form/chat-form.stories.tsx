@@ -2,6 +2,7 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../.storybook/preview";
 import { ChatFormExample } from "./chat-form-example";
+import { useChatForm } from "./use-chat-form";
 
 const meta = preview.meta({
   title: "Templates/ChatForm",
@@ -214,6 +215,42 @@ export const AnswerInPopup = meta.story({
     await expect(log).toHaveTextContent("質問は以上です。");
     await expect(askingLabel(canvasElement)).toBeUndefined();
     await waitFor(() => expect(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" })).toHaveFocus());
+  },
+});
+
+const dates = [
+  { id: "start", label: "開始日", type: "date" as const },
+  { id: "end", label: "終了日", type: "date" as const },
+];
+
+function RelatedDates() {
+  const form = useChatForm({
+    fields: dates,
+    initialValues: { start: "2030-05-10" },
+    greeting: "日付を入れます。",
+    check: ({ start, end }) => ({
+      start: String(start) < "2030-01-01" ? "2030 年より後の日付にしてください。" : undefined,
+      end: end && start && end < start ? "開始日より後の日付にしてください。" : undefined,
+    }),
+    reply: async () => ({ values: { start: "2029-01-01", end: "2030-03-01" } }),
+  });
+  return (
+    <>
+      <button onClick={() => form.send("まとめて入れて")}>送る</button>
+      <output>{`${form.values.start} / ${form.values.end ?? "空"}`}</output>
+      <div role="log">{form.messages.map((message) => message.text).join("\n")}</div>
+    </>
+  );
+}
+
+/** 開始日を入れなかったときは、元の開始日と合わない終了日も入れない */
+export const RejectRelated = meta.story({
+  render: () => <RelatedDates />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "送る" }));
+    await waitFor(() => expect(canvas.getByRole("log")).toHaveTextContent("「終了日」には入れていません。開始日より後の日付にしてください。"));
+    await expect(canvas.getByRole("log")).toHaveTextContent("「開始日」には入れていません。2030 年より後の日付にしてください。");
+    await expect(canvas.getByRole("status")).toHaveTextContent("2030-05-10 / 空");
   },
 });
 
