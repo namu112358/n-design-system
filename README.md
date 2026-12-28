@@ -85,7 +85,7 @@ npx shadcn add namu112358/n-design-system/empty-state#0.10.0
 const form = useChatForm({
   fields,
   greeting: "質問に答えながら入れていきます。",
-  check, // 値の間違いをキーごとに返す。間違いのある値は、チャットからは入らない
+  check, // 値の間違いをキーごとに返す。間違いのある値は、AI の返答からは入らない
   reply: async (text, { field, values }) => ({
     text: "前回の申込から入れました。", // チャットに出す文
     values: { company: "青葉商事株式会社" }, // 入力画面に入れる値。聞いていない項目にも入れられる
