@@ -39,8 +39,8 @@ npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 アプリ側の CSS で変数の値だけを上書きします。ダークテーマは、祖先の要素に `dark` クラスを付けると有効になります。`:root` で上書きした変数は、`.dark` でも指定してください。
 
 ```css
-:root { --primary: oklch(0.45 0.2 265); }
-.dark { --primary: oklch(0.8 0.12 265); }
+:root { --primary: oklch(0.43 0.11 155); }
+.dark { --primary: oklch(0.8 0.15 155); }
 ```
 
 使える変数は [`src/styles/styles.css`](src/styles/styles.css) にあります。
