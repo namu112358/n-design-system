@@ -52,8 +52,10 @@ type State = {
   nextId: number;
   /** チャットで入れる前の値 */
   history: FormValues[];
-  /** アプリ画面で入力している途中の項目と、その前の値 */
-  editing: { fieldId: string; before: FormValues } | null;
+  /** 入力している途中の項目と、その前の値。inChat は、チャットの中の欄で入れているとき */
+  editing: { fieldId: string; before: FormValues; inChat: boolean } | null;
+  /** キーごとの間違い。チャットとアプリ画面の両方に出す */
+  errors: Record<string, string | undefined>;
   /** 文を送った後に、利用者が入れたキー。返答の値で上書きしない */
   touched: string[];
   /** 画面に見せる項目 */
@@ -63,12 +65,12 @@ type State = {
 };
 
 type Action =
-  | { type: "edit"; key: string; value: FormValue }
+  | { type: "edit"; key: string; value: FormValue; inChat: boolean }
   | { type: "settle"; leavesForm: boolean }
   | { type: "say"; text: string }
-  | { type: "answer"; values: FormValues }
+  | { type: "errors"; errors: State["errors"] }
   | { type: "reply"; reply: ChatFormReply; askedId?: string }
-  | { type: "skip" | "undo" | "restart" | "confirm" | "reveal" };
+  | { type: "answer" | "skip" | "undo" | "restart" | "confirm" | "reveal" };
 
 const END = "end";
 
@@ -83,6 +85,8 @@ const forget = (history: FormValues[], key: string) =>
   history
     .map((before) => pick(before, Object.keys(before).filter((item) => item !== key)))
     .filter((before) => Object.keys(before).length > 0);
+const omit = <T,>(record: Record<string, T>, keys: string[]) =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => !keys.includes(key)));
 const quote = (fields: FieldDef[]) => fields.map((field) => `「${field.label}」`).join("");
 
 /** 選ぶ項目は変えた時点、打ち込む項目は欄を離れた時点で、入れ終わったとみなす */
@@ -174,15 +178,31 @@ function fill(rules: Rules, state: State, incoming: FormValues, source?: string)
 
   const keys = filled.flatMap(keysOf).filter((key) => key in incoming);
   if (keys.length === 0) return { state, filled, rejected };
+  // チャットの中の欄で打ちかけていた項目は、打つ前の値に戻せるようにする
+  const isTyping = state.editing?.inChat && filled.some((field) => field.id === state.editing?.fieldId);
+  const before = isTyping ? { ...state.values, ...state.editing?.before } : state.values;
   const next: State = {
     ...state,
+    editing: isTyping ? null : state.editing,
+    errors: omit(state.errors, keys),
     values: { ...state.values, ...pick(incoming, keys) },
     skipped: state.skipped.filter((id) => !filled.some((field) => field.id === id)),
     sources: { ...state.sources, ...Object.fromEntries(keys.map((key) => [key, source])) },
-    history: [...state.history, pick(state.values, keys)],
+    history: [...state.history, pick(before, keys)],
     filled: { fieldIds: filled.map((field) => field.id), count: state.filled.count + 1 },
   };
   return { state: next, filled, rejected };
+}
+
+/** チャットの中の欄に入れた値を、答えとして会話に残す */
+function commit(state: State, field: FieldDef, before: FormValues): State {
+  const text = formatValue(field, state.values[field.id]) || "入力しました";
+  return {
+    ...push(state, { role: "user", text }),
+    editing: null,
+    history: [...state.history, before],
+    filled: { fieldIds: [field.id], count: state.filled.count + 1 },
+  };
 }
 
 function settle(rules: Rules, state: State): State {
@@ -191,6 +211,7 @@ function settle(rules: Rules, state: State): State {
   if (!editing || !field) return state;
   const next = { ...state, editing: null };
   if (isSame(editing.before, values) || keysOf(field).every((key) => isEmpty(values[key]))) return next;
+  if (editing.inChat) return commit(state, field, editing.before);
   const shown = formatValue(field, values[field.id]);
   // 続けて選び直したときは、知らせを増やさずに書き換える
   const last = state.log.findLast((message) => !message.asks);
@@ -226,7 +247,7 @@ function applyReply(rules: Rules, state: State, { reply, askedId }: Extract<Acti
   }
   next = explain(next, result.rejected);
   const asked = rules.fields.find((field) => field.id === askedId);
-  if (reply.skip && asked && !keysOf(asked).some((key) => state.touched.includes(key))) next = { ...next, skipped: [...next.skipped, asked.id] };
+  if (reply.skip && asked && !keysOf(asked).some((key) => state.touched.includes(key))) next = { ...next, editing: null, skipped: [...next.skipped, asked.id] };
   next = ask(rules, next);
   // 聞いていない項目に入れたときは、そこを見せる
   const isAnswer = result.filled.length === 0 || others.length < result.filled.length;
@@ -243,6 +264,7 @@ function start({ initialValues = {}, greeting, ...rules }: ChatFormOptions, valu
     nextId: 1,
     history: [],
     editing: null,
+    errors: {},
     touched: [],
     reveal: { count: 1 },
     filled: { fieldIds: [], count: 0 },
@@ -253,10 +275,12 @@ function start({ initialValues = {}, greeting, ...rules }: ChatFormOptions, valu
 /** いま聞いている項目を見せる */
 const revealAsking = (rules: Rules, state: State) => show(state, findAsking(rules, state)?.id);
 
-function edit(rules: Rules, state: State, key: string, value: FormValue): State {
+function edit(rules: Rules, current: State, { key, value, inChat }: Extract<Action, { type: "edit" }>): State {
   const field = rules.fields.find((item) => keysOf(item).includes(key));
-  if (!field) return state;
-  const isEditing = state.editing?.fieldId === field.id;
+  if (!field) return current;
+  const isEditing = current.editing?.fieldId === field.id;
+  // 別の項目を打ちかけていたら、先に入れ終える
+  const state = isEditing ? current : settle(rules, current);
   const next: State = {
     ...state,
     values: { ...state.values, [key]: value },
@@ -264,25 +288,40 @@ function edit(rules: Rules, state: State, key: string, value: FormValue): State 
     sources: { ...state.sources, [key]: undefined },
     skipped: state.skipped.filter((id) => id !== field.id),
     history: forget(state.history, key),
-    editing: isEditing ? state.editing : { fieldId: field.id, before: pick(state.values, keysOf(field)) },
+    errors: omit(state.errors, [key]),
+    editing: { fieldId: field.id, before: (isEditing && state.editing?.before) || pick(state.values, keysOf(field)), inChat },
   };
-  return isTyped(field) ? next : ask(rules, settle(rules, next));
+  // チャットの中の欄は、「次へ」を押すまで入れ替えない
+  return inChat || isTyped(field) ? next : ask(rules, settle(rules, next));
 }
 
-function answer(rules: Rules, state: State, values: FormValues): State {
+/** チャットの中の欄の「次へ」。空の欄と間違いがあれば、進まずに知らせる */
+function answer(rules: Rules, state: State): State {
   const field = findAsking(rules, state);
   if (!field) return state;
-  const text = formatValue(field, values[field.id]) || "入力しました";
-  const { state: next, rejected } = fill(rules, push(state, { role: "user", text }), values);
-  const touched = [...state.touched, ...Object.keys(values)];
-  return revealAsking(rules, ask(rules, { ...explain(next, rejected), touched }));
+  const keys = keysOf(field);
+  const checked = rules.check?.(state.values) ?? {};
+  const errors = Object.fromEntries(
+    keys.map((key) => [key, isEmpty(state.values[key]) ? "まだ入っていません。" : checked[key]]),
+  );
+  if (keys.some((key) => errors[key])) return { ...state, errors: { ...state.errors, ...errors } };
+  const before = state.editing?.fieldId === field.id ? state.editing.before : pick(state.values, keys);
+  return revealAsking(rules, ask(rules, commit(state, field, before)));
 }
 
 function skip(rules: Rules, state: State): State {
   const field = findAsking(rules, state);
   if (!field) return state;
   const next = push(state, { role: "user", text: "あとで入れる" });
-  return revealAsking(rules, ask(rules, { ...next, skipped: [...state.skipped, field.id] }));
+  return revealAsking(
+    rules,
+    ask(rules, {
+      ...next,
+      editing: null,
+      errors: omit(state.errors, keysOf(field)),
+      skipped: [...state.skipped, field.id],
+    }),
+  );
 }
 
 function undo(rules: Rules, state: State): State {
@@ -291,7 +330,10 @@ function undo(rules: Rules, state: State): State {
   const labels = quote(rules.fields.filter((field) => keysOf(field).some((key) => key in before)));
   const next: State = {
     ...push(state, { role: "note", text: `${labels}を、入れる前に戻しました` }),
-    values: { ...state.values, ...before },
+    // いまの質問に打ちかけていた値も、一緒に戻す
+    values: { ...state.values, ...state.editing?.before, ...before },
+    editing: null,
+    errors: omit(state.errors, Object.keys({ ...state.editing?.before, ...before })),
     sources: { ...state.sources, ...Object.fromEntries(Object.keys(before).map((key) => [key, undefined])) },
     history: state.history.slice(0, -1),
   };
@@ -299,7 +341,7 @@ function undo(rules: Rules, state: State): State {
 }
 
 function leaveField(rules: Rules, state: State, leavesForm: boolean): State {
-  if (!state.editing) return state;
+  if (!state.editing || state.editing.inChat) return state;
   const next = ask(rules, settle(rules, state));
   return leavesForm ? revealAsking(rules, next) : next;
 }
@@ -313,13 +355,15 @@ function restart(options: ChatFormOptions, state: State): State {
 function reduce(options: ChatFormOptions, state: State, action: Action): State {
   switch (action.type) {
     case "edit":
-      return edit(options, state, action.key, action.value);
+      return edit(options, state, action);
     case "settle":
       return leaveField(options, state, action.leavesForm);
     case "say":
       return { ...push(state, { role: "user", text: action.text }), touched: [] };
     case "answer":
-      return answer(options, state, action.values);
+      return answer(options, state);
+    case "errors":
+      return { ...state, errors: action.errors };
     case "reply":
       return applyReply(options, state, action);
     case "skip":
@@ -382,15 +426,19 @@ export function useChatForm(options: ChatFormOptions) {
     isResponding,
     /** いま聞いている項目 */
     asking,
-    check: options.check,
+    errors: state.errors,
     canUndo: state.history.length > 0,
     send,
-    /** チャットの中の入力欄で答える */
-    answer: (values: FormValues) => dispatch({ type: "answer", values }),
+    /** チャットの中の欄に入れた値で、次の質問へ進む */
+    answer: () => dispatch({ type: "answer" }),
     skip: () => dispatch({ type: "skip" }),
     undo: () => dispatch({ type: "undo" }),
-    /** フォームで値を変える */
-    edit: (key: string, value: FormValue) => dispatch({ type: "edit", key, value }),
+    /** アプリ画面の欄で値を変える */
+    edit: (key: string, value: FormValue) => dispatch({ type: "edit", key, value, inChat: false }),
+    /** チャットの中の欄で値を変える。アプリ画面の同じ欄にも、そのまま出る */
+    editInChat: (key: string, value: FormValue) => dispatch({ type: "edit", key, value, inChat: true }),
+    /** 保存したときに見つかった間違いを出す。直した欄から消える */
+    setErrors: (errors: State["errors"]) => dispatch({ type: "errors", errors }),
     /** フォームの欄を離れた。チャットに移ったときは leavesForm を true にする */
     settle: (leavesForm: boolean) => dispatch({ type: "settle", leavesForm }),
     /** 値を残したまま、会話を最初から始める */

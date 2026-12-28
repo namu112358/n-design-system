@@ -31,20 +31,28 @@ const useLastApplication = async (canvas: Canvas) => {
 
 export const Default = meta.story({ parameters: { chromatic: { disableSnapshot: false } } });
 
-/** チャットの入力欄で答えると、アプリ画面の同じ項目に入り、次の項目へ進む */
+/** チャットの中の欄で選んで、次へ進む */
+const choose = async (prompt: ReturnType<typeof within>, value: string) => {
+  await userEvent.selectOptions(prompt.getByRole("combobox"), value);
+  await userEvent.click(prompt.getByRole("button", { name: "次へ" }));
+};
+
+/** チャットの中の欄に入れると、アプリ画面の同じ欄にも出て、「次へ」で次の項目へ進む */
 export const AnswerInChat = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const { app, log, prompt } = parts(canvas);
     await expect(askingLabel(canvasElement)).toContain("会社名質問中");
-    await userEvent.type(prompt.getByLabelText("会社名"), "みなと製作所{Enter}");
-
+    await userEvent.type(prompt.getByLabelText("会社名"), "みなと製作所");
+    // 打っている途中から、アプリ画面にも出る
     await expect(app.getByLabelText("会社名")).toHaveValue("みなと製作所");
+    await expect(askingLabel(canvasElement)).toContain("会社名");
+    await userEvent.keyboard("{Enter}");
     await expect(log).toHaveTextContent("業種はどれですか?");
     await expect(askingLabel(canvasElement)).toContain("業種質問中");
 
-    // 選ぶ項目は、押すだけで入る。続けて答えられるように、フォーカスも次へ移る
-    await waitFor(() => expect(prompt.getByRole("button", { name: "製造" })).toHaveFocus());
-    await userEvent.click(prompt.getByRole("button", { name: "小売" }));
+    // 続けて答えられるように、フォーカスも次へ移る
+    await waitFor(() => expect(prompt.getByLabelText("業種")).toHaveFocus());
+    await choose(prompt, "小売");
     await expect(app.getByLabelText("業種")).toHaveValue("小売");
     await waitFor(() => expect(prompt.getByLabelText("担当者の名前")).toHaveFocus());
   },
@@ -163,7 +171,7 @@ export const SkipAndUndo = meta.story({
     const { app, prompt } = parts(canvas);
     await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
     await expect(app.getByText("あとで")).toBeVisible();
-    await userEvent.click(prompt.getByRole("button", { name: "製造" }));
+    await choose(prompt, "製造");
     await expect(askingLabel(canvasElement)).toContain("担当者の名前");
 
     await userEvent.click(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" }));
@@ -174,12 +182,53 @@ export const SkipAndUndo = meta.story({
 
 export const InvalidAnswer = meta.story({
   play: async ({ canvas }) => {
+    const { app, prompt } = parts(canvas);
+    const both = [prompt.getByLabelText("会社名"), app.getByLabelText("会社名")] as const;
+    await userEvent.click(prompt.getByRole("button", { name: "次へ" }));
+    for (const input of both) await expect(input).toHaveAccessibleDescription("まだ入っていません。");
+    await waitFor(() => expect(both[0]).toHaveFocus());
+    await userEvent.type(both[0], "青");
+    for (const input of both) await expect(input).toBeValid();
+  },
+});
+
+/** どの種類の項目でも、チャットとアプリ画面に同じ部品が出る */
+export const SameFields = meta.story({
+  play: async ({ canvas, canvasElement }) => {
     const { prompt } = parts(canvas);
-    const company = prompt.getByLabelText("会社名");
-    await userEvent.click(prompt.getByRole("button", { name: "入れる" }));
-    await expect(company).toHaveAccessibleDescription("入力するか、「あとで」を選んでください。");
-    await userEvent.type(company, "青");
-    await expect(company).toBeValid();
+    // 自動で付く id と、画面の状態は比べない
+    const shape = (element: Element) =>
+      [element, ...element.querySelectorAll("*")].map((item) => `${item.tagName} ${item.getAttribute("class")} ${item.getAttribute("name")}`);
+    let count = 0;
+    while (askingLabel(canvasElement)) {
+      const app = canvasElement.querySelector("[data-asking=true]")!.lastElementChild!;
+      const chat = canvas.getByRole("group", { name: "質問への答え" }).querySelector("form")!.firstElementChild!;
+      await expect(chat.textContent).toBe(app.textContent);
+      await expect(shape(chat)).toEqual(shape(app));
+      await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+      count += 1;
+    }
+    await expect(count).toBeGreaterThan(15);
+  },
+});
+
+/** チャットで打ちかけたままアプリ画面の別の欄に入れても、打った値は残る */
+export const LeaveChatHalfway = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    const { app, log, prompt } = parts(canvas);
+    await userEvent.type(prompt.getByLabelText("会社名"), "みなと");
+    await userEvent.type(app.getByLabelText("担当者の名前"), "佐藤");
+    await userEvent.tab();
+    await expect(app.getByLabelText("会社名")).toHaveValue("みなと");
+    await expect(log).toHaveTextContent("みなと");
+    await expect(askingLabel(canvasElement)).toContain("業種");
+
+    // 打ちかけた値は、前の答えと一緒に取り消す
+    await userEvent.selectOptions(prompt.getByRole("combobox"), "製造");
+    await userEvent.click(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" }));
+    await expect(app.getByLabelText("会社名")).toHaveValue("");
+    await expect(app.getByLabelText("業種")).toHaveValue("");
+    await expect(askingLabel(canvasElement)).toContain("会社名");
   },
 });
 

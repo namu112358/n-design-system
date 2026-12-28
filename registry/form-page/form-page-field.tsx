@@ -95,8 +95,7 @@ type FieldInputProps = {
   onChange: (value: FormValue) => void;
 };
 
-/** 種類に合わせた入力欄だけを出す。項目名は、Field で囲んで付ける */
-export function FieldInput({ field, value, onChange }: FieldInputProps) {
+function FieldInput({ field, value, onChange }: FieldInputProps) {
   const text = {
     name: field.id,
     value: typeof value === "string" ? value : "",

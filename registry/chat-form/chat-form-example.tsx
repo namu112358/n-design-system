@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { AiWorkspace } from "@/components/ai-workspace";
 import { FormPage, FormPageSection } from "@/components/form-page";
-import { checkValues, emptyKeys, save, sections, validate, type Errors } from "@/components/form-page-example";
+import { checkValues, emptyKeys, save, sections, validate } from "@/components/form-page-example";
 import { isEmpty, isVisible, keysOf, type FieldDef, type FormValue, type FormValues } from "@/components/form-page-field";
 
 import { ChatFormField, ChatFormPrompt } from "./chat-form";
@@ -148,10 +148,10 @@ export function ChatFormExample() {
 }
 
 /** values は、結果を出したときの値。変わったら結果を消す */
-type SaveResult = { tone: "success" | "error"; text: string; values: FormValues; errors: Errors };
+type SaveResult = { tone: "success" | "error"; text: string; values: FormValues };
 
 function ApplicationForm({ form }: { form: ChatForm }) {
-  const { values } = form;
+  const { values, errors } = form;
   const [savedValues, setSavedValues] = useState<FormValues>({});
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
@@ -166,16 +166,13 @@ function ApplicationForm({ form }: { form: ChatForm }) {
   const required = visible.filter((field) => !field.optional);
   const total = required.flatMap(keysOf).length;
   const remaining = required.flatMap((field) => emptyKeys(field, values)).length;
-  // チャットからも値が変わるので、保存したときの値と比べて、直した所の間違いを消す
-  const errors = Object.fromEntries(
-    Object.entries(result?.errors ?? {}).filter(([key]) => values[key] === result?.values[key]),
-  );
 
   async function submit(element: HTMLFormElement) {
     const found = validate(values, element);
+    form.setErrors(found);
     const count = Object.values(found).filter(Boolean).length;
     if (count > 0) {
-      setResult({ tone: "error", text: `保存していません。${count} か所を直してください。`, values, errors: found });
+      setResult({ tone: "error", text: `保存していません。${count} か所を直してください。`, values });
       return;
     }
     setIsSaving(true);
@@ -183,9 +180,9 @@ function ApplicationForm({ form }: { form: ChatForm }) {
       await save(values);
       setSavedValues(values);
       form.confirmSources();
-      setResult({ tone: "success", text: "保存しました。", values: latest.current, errors: {} });
+      setResult({ tone: "success", text: "保存しました。", values: latest.current });
     } catch {
-      setResult({ tone: "error", text: "保存できませんでした。もう一度お試しください。", values: latest.current, errors: {} });
+      setResult({ tone: "error", text: "保存できませんでした。もう一度お試しください。", values: latest.current });
     } finally {
       setIsSaving(false);
     }
@@ -212,7 +209,7 @@ function ApplicationForm({ form }: { form: ChatForm }) {
           {section.fields
             .filter((field) => isVisible(field, values))
             .map((field) => (
-              <ChatFormField key={field.id} form={form} field={field} errors={errors} />
+              <ChatFormField key={field.id} form={form} field={field} />
             ))}
         </FormPageSection>
       ))}

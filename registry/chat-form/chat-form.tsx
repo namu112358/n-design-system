@@ -1,20 +1,26 @@
 "use client";
 
-import { Badge, Button, Field, FieldDescription, FieldError, FieldLabel } from "@n-design-system/ui";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Badge, Button } from "@n-design-system/ui";
+import { useEffect, useId, useRef } from "react";
 
-import { FieldInput, FormPageField, isEmpty, keysOf, type FieldDef, type FormValues } from "@/components/form-page-field";
+import { FormPageField, keysOf, type FieldDef } from "@/components/form-page-field";
 
 import type { ChatForm } from "./use-chat-form";
 
 type ChatFormFieldProps = {
   form: ChatForm;
   field: FieldDef;
-  errors: Record<string, string | undefined>;
 };
 
+/** アプリ画面とチャットの両方に出す欄。値も、印も、間違いも同じになる */
+function SharedField({ form, field, onChange }: ChatFormFieldProps & { onChange: ChatForm["edit"] }) {
+  return (
+    <FormPageField field={field} values={form.values} errors={form.errors} onChange={onChange} badge={statusBadge(form, field)} />
+  );
+}
+
 /** フォームの 1 項目。チャットが聞いている間は印を付け、チャットから入ると一瞬色を付ける */
-export function ChatFormField({ form, field, errors }: ChatFormFieldProps) {
+export function ChatFormField({ form, field }: ChatFormFieldProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isAsking = form.asking?.id === field.id;
   const revealCount = form.reveal.fieldId === field.id ? form.reveal.count : 0;
@@ -47,7 +53,7 @@ export function ChatFormField({ form, field, errors }: ChatFormFieldProps) {
           className="bg-primary/15 animate-out fade-out fill-mode-forwards pointer-events-none absolute inset-0 -z-10 rounded-r-lg duration-1500 motion-reduce:hidden"
         />
       )}
-      <FormPageField field={field} values={form.values} errors={errors} onChange={form.edit} badge={statusBadge(form, field)} />
+      <SharedField form={form} field={field} onChange={form.edit} />
     </div>
   );
 }
@@ -65,20 +71,20 @@ type ChatFormPromptProps = {
   sectionTitle?: string;
 };
 
-/** チャットの中に出す、いま聞いている項目の入力欄。フォームと同じ欄を使う */
+/** チャットの中に出す、いま聞いている項目の欄。アプリ画面と同じ部品で、入れた値はすぐ両方に出る */
 export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
   const { asking, canUndo } = form;
   const ref = useRef<HTMLDivElement>(null);
   const movesFocus = useRef(false);
   const formId = useId();
-  // 選ぶ項目は、押すだけで入る
-  const hasSubmit = asking && !isChoice(asking);
 
-  // ここで答えると入力欄が入れ替わるので、次の欄にフォーカスを移す
+  // ここで答えると欄が入れ替わるので、次の欄にフォーカスを移す。間違いがあれば、その欄に移す
   useEffect(() => {
     if (!movesFocus.current) return;
     movesFocus.current = false;
-    ref.current?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+    const inputs = "input:not([aria-hidden=true]), select, textarea, [role=radio], [role=checkbox]";
+    const target = ref.current?.querySelector<HTMLElement>("[aria-invalid=true]") ?? ref.current?.querySelector<HTMLElement>(inputs);
+    (target ?? ref.current?.querySelector("button"))?.focus({ preventScroll: true });
   });
 
   const act = (action: () => void) => () => {
@@ -93,18 +99,23 @@ export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
         <p className="text-muted-foreground text-xs">アプリ画面の「{sectionTitle}」に入ります</p>
       )}
       {asking && (
-        <PromptField
+        <form
           key={asking.id}
           id={formId}
-          form={form}
-          field={asking}
-          onAnswer={(values) => act(() => form.answer(values))()}
-        />
+          noValidate
+          className="@container"
+          onSubmit={(event) => {
+            event.preventDefault();
+            act(form.answer)();
+          }}
+        >
+          <SharedField form={form} field={asking} onChange={form.editInChat} />
+        </form>
       )}
       <div className="flex flex-wrap items-center gap-1">
-        {hasSubmit && (
+        {asking && (
           <Button type="submit" form={formId} size="sm" variant="outline">
-            入れる
+            次へ
           </Button>
         )}
         {asking && (
@@ -119,68 +130,5 @@ export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
         )}
       </div>
     </div>
-  );
-}
-
-const isChoice = (field: FieldDef) => field.type === "select" || field.type === "radio";
-
-type PromptFieldProps = { id: string; form: ChatForm; field: FieldDef; onAnswer: (values: FormValues) => void };
-
-function PromptField({ id, form, field, onAnswer }: PromptFieldProps) {
-  const keys = keysOf(field);
-  const [changes, setChanges] = useState<FormValues>({});
-  // 表の一部をアプリ画面で入れたら、ここにも出す
-  const draft: FormValues = Object.fromEntries(keys.map((key) => [key, key in changes ? changes[key] : form.values[key]]));
-  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
-
-  if (field.type === "select" || field.type === "radio") {
-    return (
-      <div role="group" aria-label={field.label} className="flex flex-col gap-2">
-        <p className="text-sm font-medium">{field.label}</p>
-        <div className="flex flex-wrap gap-2">
-          {field.options.map((option) => (
-            <Button key={option.value} variant="outline" size="sm" onClick={() => onAnswer({ [field.id]: option.value })}>
-              {option.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const checked = form.check?.({ ...form.values, ...draft }) ?? {};
-    const found = keys
-      .map((key) => [key, isEmpty(draft[key]) ? "入力するか、「あとで」を選んでください。" : checked[key]] as const)
-      .filter(([, error]) => error);
-    setErrors(Object.fromEntries(found));
-    if (found.length === 0) onAnswer(draft);
-  }
-
-  const change = (key: string, value: FormValues[string]) => {
-    setChanges((current) => ({ ...current, [key]: value }));
-    setErrors((current) => ({ ...current, [key]: undefined }));
-  };
-
-  return (
-    <form id={id} noValidate onSubmit={submit} className="flex flex-col gap-3">
-      {field.type === "grid" ? (
-        <FormPageField field={field} values={draft} errors={errors} onChange={change} />
-      ) : (
-        <Field invalid={!!errors[field.id]}>
-          {field.type === "checkboxes" ? (
-            <FieldLabel nativeLabel={false} render={<div />}>
-              {field.label}
-            </FieldLabel>
-          ) : (
-            <FieldLabel>{field.label}</FieldLabel>
-          )}
-          <FieldInput field={field} value={draft[field.id] ?? null} onChange={(value) => change(field.id, value)} />
-          {field.hint && <FieldDescription>{field.hint}</FieldDescription>}
-          <FieldError>{errors[field.id]}</FieldError>
-        </Field>
-      )}
-    </form>
   );
 }
