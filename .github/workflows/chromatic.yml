@@ -3,7 +3,7 @@ name: Chromatic
 # main は release.yml が公開する
 on:
   push:
-    branches-ignore: [main, "dependabot/**"]
+    branches-ignore: [main, "dependabot/**", "mergify/**"]
 
 permissions:
   contents: read

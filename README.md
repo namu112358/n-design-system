@@ -58,6 +58,8 @@ pnpm build
 
 PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)にし、squash merge します。Release Please がタイトルから版と変更履歴を作ります。
 
+`automerge` ラベルを付けた PR は、検査が通ると Mergify がマージします。Release Please が作るリリース用の PR は対象外で、手動でマージします。
+
 ## 最初の公開
 
 1. npm にログインし、`pnpm build && npm publish` で `0.1.0` を手元から公開する
