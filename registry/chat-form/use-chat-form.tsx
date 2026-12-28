@@ -194,6 +194,24 @@ function fill(rules: Rules, state: State, incoming: FormValues, source?: string)
   return { state: next, filled, rejected };
 }
 
+/** 値を残したまま次の質問へ進むとき、その項目の間違いを出す */
+function flag(rules: Rules, state: State, field: FieldDef): State {
+  const checked = rules.check?.(state.values) ?? {};
+  return { ...state, errors: { ...omit(state.errors, keysOf(field)), ...pickErrors(checked, field) } };
+}
+
+const pickErrors = (errors: State["errors"], field: FieldDef) =>
+  Object.fromEntries(keysOf(field).map((key) => [key, errors[key]]));
+
+/** 搬入と搬出の日付のように、ほかの欄を直してなくなった間違いを消す */
+function clearSolved({ check }: Rules, before: State, after: State): State {
+  if (!check || before.values === after.values) return after;
+  const old = check(before.values);
+  const now = check(after.values);
+  const solved = Object.keys(after.errors).filter((key) => after.errors[key] && after.errors[key] === old[key] && !now[key]);
+  return solved.length > 0 ? { ...after, errors: omit(after.errors, solved) } : after;
+}
+
 /** チャットの中の欄に入れた値を、答えとして会話に残す */
 function commit(state: State, field: FieldDef, before: FormValues): State {
   const text = formatValue(field, state.values[field.id]) || "入力しました";
@@ -211,7 +229,7 @@ function settle(rules: Rules, state: State): State {
   if (!editing || !field) return state;
   const next = { ...state, editing: null };
   if (isSame(editing.before, values) || keysOf(field).every((key) => isEmpty(values[key]))) return next;
-  if (editing.inChat) return commit(state, field, editing.before);
+  if (editing.inChat) return flag(rules, commit(state, field, editing.before), field);
   const shown = formatValue(field, values[field.id]);
   // 続けて選び直したときは、知らせを増やさずに書き換える
   const last = state.log.findLast((message) => !message.asks);
@@ -247,7 +265,10 @@ function applyReply(rules: Rules, state: State, { reply, askedId }: Extract<Acti
   }
   next = explain(next, result.rejected);
   const asked = rules.fields.find((field) => field.id === askedId);
-  if (reply.skip && asked && !keysOf(asked).some((key) => state.touched.includes(key))) next = { ...next, editing: null, skipped: [...next.skipped, asked.id] };
+  if (reply.skip && asked && !keysOf(asked).some((key) => state.touched.includes(key))) {
+    const editing = next.editing?.fieldId === asked.id ? null : next.editing;
+    next = flag(rules, { ...next, editing, skipped: [...next.skipped, asked.id] }, asked);
+  }
   next = ask(rules, next);
   // 聞いていない項目に入れたときは、そこを見せる
   const isAnswer = result.filled.length === 0 || others.length < result.filled.length;
@@ -300,6 +321,8 @@ function answer(rules: Rules, state: State): State {
   const field = findAsking(rules, state);
   if (!field) return state;
   const keys = keysOf(field);
+  // 任意の項目は、空のまま進める
+  if (field.optional && keys.every((key) => isEmpty(state.values[key]))) return skip(rules, state);
   const checked = rules.check?.(state.values) ?? {};
   const errors = Object.fromEntries(
     keys.map((key) => [key, isEmpty(state.values[key]) ? "まだ入っていません。" : checked[key]]),
@@ -312,13 +335,12 @@ function answer(rules: Rules, state: State): State {
 function skip(rules: Rules, state: State): State {
   const field = findAsking(rules, state);
   if (!field) return state;
-  const next = push(state, { role: "user", text: "あとで入れる" });
+  const next = flag(rules, push(state, { role: "user", text: "あとで入れる" }), field);
   return revealAsking(
     rules,
     ask(rules, {
       ...next,
       editing: null,
-      errors: omit(state.errors, keysOf(field)),
       skipped: [...state.skipped, field.id],
     }),
   );
@@ -385,7 +407,7 @@ function reduce(options: ChatFormOptions, state: State, action: Action): State {
  */
 export function useChatForm(options: ChatFormOptions) {
   const [state, dispatch] = useReducer(
-    (current: State, action: Action) => reduce(options, current, action),
+    (current: State, action: Action) => clearSolved(options, current, reduce(options, current, action)),
     options,
     (initial) => start(initial),
   );

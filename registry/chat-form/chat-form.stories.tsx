@@ -192,6 +192,48 @@ export const InvalidAnswer = meta.story({
   },
 });
 
+/** 任意の項目は空のまま進める。間違いのある値を残して進むと、理由を両方に出す */
+export const LeaveInvalid = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    const { app, prompt } = parts(canvas);
+    const later = () => userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+    const next = () => userEvent.click(prompt.getByRole("button", { name: "次へ" }));
+    const skipTo = async (label: string) => {
+      while (!askingLabel(canvasElement)!.startsWith(label)) await later();
+    };
+    await skipTo("Web サイト");
+    await next();
+    await expect(askingLabel(canvasElement)).toContain("出展する製品");
+
+    await skipTo("小間の数");
+    await userEvent.type(prompt.getByLabelText("小間の数"), "20");
+    await later();
+    await expect(app.getByText("10 以下の数字を入れてください。")).toBeVisible();
+
+    // ほかの欄を直して間違いがなくなったら、表示も消える
+    await userEvent.type(app.getByLabelText("搬入する日"), "2030-05-10");
+    await skipTo("搬出する日");
+    await userEvent.type(prompt.getByLabelText("搬出する日"), "2030-05-01");
+    await next();
+    await expect(app.getByText("搬入する日より後の日付にしてください。")).toBeVisible();
+    await userEvent.clear(app.getByLabelText("搬入する日"));
+    await userEvent.type(app.getByLabelText("搬入する日"), "2030-04-20");
+    await expect(app.queryByText("搬入する日より後の日付にしてください。")).toBeNull();
+  },
+});
+
+/** 「あとで」の返答を待つ間に別の欄を打っていても、入った知らせを出す */
+export const EditOtherWhileSkipping = meta.story({
+  play: async ({ canvas }) => {
+    const { app, log, composer } = parts(canvas);
+    await userEvent.type(composer, "あとで{Enter}");
+    await userEvent.type(app.getByLabelText("担当者の名前"), "佐藤");
+    await waitFor(() => expect(canvas.queryByText("考えています…")).toBeNull(), { timeout: 3000 });
+    await userEvent.tab();
+    await expect(log).toHaveTextContent("アプリ画面で「担当者の名前」が入りました: 佐藤");
+  },
+});
+
 /** どの種類の項目でも、チャットとアプリ画面に同じ部品が出る */
 export const SameFields = meta.story({
   play: async ({ canvas, canvasElement }) => {
