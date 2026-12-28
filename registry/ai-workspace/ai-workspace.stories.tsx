@@ -78,6 +78,20 @@ export const ResizeChat = meta.story({
   },
 });
 
+/** ボタン 1 つで広げ、元の幅に戻す。アプリ画面も端に残る */
+export const ExpandChat = meta.story({
+  play: async ({ canvas }) => {
+    const width = (name: string) => Math.round(canvas.getByRole("region", { name }).getBoundingClientRect().width);
+    const total = width("AI チャット") + width("アプリ画面");
+    await userEvent.click(canvas.getByRole("button", { name: "チャットを広げる" }));
+    await expect(width("アプリ画面")).toBe(320);
+    await expect(width("AI チャット")).toBeGreaterThan(total - 325);
+    await expect(canvas.queryByRole("separator", { name: "チャット欄の幅" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "元の幅に戻す" }));
+    await expect(width("AI チャット")).toBe(384);
+  },
+});
+
 export const SendMessage = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "新しいチャット" }));

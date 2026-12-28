@@ -3,6 +3,7 @@
 import { Badge, Button } from "@n-design-system/ui";
 import { useEffect, useId, useRef } from "react";
 
+import { AiWorkspaceExpandButton } from "@/components/ai-workspace-chat";
 import { FormPageField, keysOf, type FieldDef } from "@/components/form-page-field";
 
 import type { ChatForm } from "./use-chat-form";
@@ -123,6 +124,8 @@ export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
             あとで
           </Button>
         )}
+        {/* 列の多い表は、チャット欄の幅に収まらない */}
+        {asking?.type === "grid" && <AiWorkspaceExpandButton />}
         {canUndo && (
           <Button variant="ghost" size="sm" onClick={act(form.undo)}>
             ひとつ前の答えを取り消す

@@ -166,6 +166,24 @@ export const PartialTable = meta.story({
   },
 });
 
+/** 表が収まらないときは、チャット欄を広げて入れる */
+export const ExpandForTable = meta.story({
+  parameters: { chromatic: { disableSnapshot: false } },
+  play: async ({ canvas }) => {
+    const { app, prompt } = parts(canvas);
+    await expect(prompt.queryByRole("button", { name: "チャットを広げる" })).toBeNull();
+    while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+    const box = prompt.getByRole("table").parentElement!;
+    await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+
+    await userEvent.click(prompt.getByRole("button", { name: "チャットを広げる" }));
+    await expect(box.scrollWidth).toBe(box.clientWidth);
+    await userEvent.type(prompt.getByRole("textbox", { name: "3 日目 設営" }), "5");
+    await expect(app.getByRole("textbox", { name: "3 日目 設営" })).toHaveValue("5");
+    await expect(app.getByRole("table")).toBeVisible();
+  },
+});
+
 export const SkipAndUndo = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const { app, prompt } = parts(canvas);
