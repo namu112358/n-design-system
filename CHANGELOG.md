@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/namu112358/n-design-system/compare/0.8.0...0.8.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* app-shell で、移動した先のまとまりを開く ([#27](https://github.com/namu112358/n-design-system/issues/27)) ([73aed17](https://github.com/namu112358/n-design-system/commit/73aed177e616be9c84cffc7e6a969b2c6e279d71))
+
 ## [0.8.0](https://github.com/namu112358/n-design-system/compare/0.7.0...0.8.0) (2026-12-28)
 
 
