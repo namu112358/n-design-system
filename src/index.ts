@@ -1,5 +1,7 @@
+export * from "./components/badge.js";
 export * from "./components/bubble.js";
 export { Button, buttonVariants, type ButtonProps } from "./components/button.js";
+export * from "./components/confirm-dialog.js";
 export * from "./components/dropdown-menu.js";
 export * from "./components/field.js";
 export * from "./components/input.js";
@@ -7,5 +9,6 @@ export * from "./components/input-group.js";
 export * from "./components/notice.js";
 export * from "./components/sidebar.js";
 export * from "./components/sidebar-collapsible.js";
+export * from "./components/table.js";
 export * from "./components/textarea.js";
 export { cn } from "./lib/utils.js";
