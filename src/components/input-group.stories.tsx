@@ -1,4 +1,5 @@
 import preview from "../../.storybook/preview.js";
+import { expect, userEvent } from "storybook/test";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -293,4 +294,21 @@ export const WithDropdowns = meta.story({
       </InputGroup>
     </div>
   ),
+});
+
+export const ShouldFocusTextareaFromAddon = meta.story({
+  name: "when clicking an addon, should focus the textarea",
+  tags: ["!dev", "!autodocs", "!manifest"],
+  render: (args) => (
+    <InputGroup {...args}>
+      <InputGroupTextarea aria-label="Message" />
+      <InputGroupAddon align="block-end">
+        <InputGroupText>Hint</InputGroupText>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByText("Hint"));
+    await expect(canvas.getByRole("textbox")).toHaveFocus();
+  },
 });

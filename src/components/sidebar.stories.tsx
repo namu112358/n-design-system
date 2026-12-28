@@ -1,5 +1,5 @@
 import preview from "../../.storybook/preview.js";
-import { userEvent } from "storybook/test";
+import { expect, fn, userEvent } from "storybook/test";
 
 import {
   DropdownMenu,
@@ -186,5 +186,46 @@ export const ShouldCloseOpen = meta.story({
     await step("reopen the sidebar", async () => {
       await userEvent.click(sidebarBtn);
     });
+  },
+});
+
+export const ShouldLeaveTabOrderWhenOffcanvas = meta.story({
+  ...Simple.input,
+  name: "when collapsed off canvas, should not be focusable",
+  tags: ["!dev", "!autodocs", "!manifest"],
+  args: { collapsible: "offcanvas" },
+  play: async ({ canvas }) => {
+    const trigger = await canvas.findByRole("button", { name: /toggle/i });
+    const home = canvas.getByRole("link", { name: "Home" });
+    await userEvent.click(trigger);
+    home.focus();
+    await expect(home).not.toHaveFocus();
+
+    await userEvent.click(trigger);
+    home.focus();
+    await expect(home).toHaveFocus();
+  },
+});
+
+const onOpenChange = fn();
+
+export const ShouldToggleWithOnlyOnOpenChange = meta.story({
+  name: "when only onOpenChange is given, should still toggle",
+  tags: ["!dev", "!autodocs", "!manifest"],
+  render: () => (
+    <SidebarProvider onOpenChange={onOpenChange}>
+      <Sidebar data-testid="target">
+        <SidebarContent />
+      </Sidebar>
+      <SidebarTrigger data-testid="target-trigger" />
+    </SidebarProvider>
+  ),
+  play: async ({ canvas }) => {
+    onOpenChange.mockClear();
+    const root = canvas.getByTestId("target").closest("[data-state]");
+    await expect(root).toHaveAttribute("data-state", "expanded");
+    await userEvent.click(canvas.getByTestId("target-trigger"));
+    await expect(onOpenChange).toHaveBeenCalledWith(false);
+    await expect(root).toHaveAttribute("data-state", "collapsed");
   },
 });
