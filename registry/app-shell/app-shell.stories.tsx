@@ -43,7 +43,14 @@ export const IconOnly = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "サイドバーを開閉する" }));
     // 閉じたまとまりの項目も、アイコンで選べる
-    await expect(await canvas.findByRole("link", { name: "設定" })).toBeVisible();
+    const settings = await canvas.findByRole("link", { name: "設定" });
+    await expect(settings).toBeVisible();
+
+    // 選んでから幅を戻すと、いまいる画面のまとまりが開いている
+    await userEvent.click(settings);
+    await userEvent.click(canvas.getByRole("button", { name: "サイドバーを開閉する" }));
+    await expect(canvas.getByRole("button", { name: "管理" })).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("link", { name: "設定", current: "page" })).toBeVisible();
   },
 });
 

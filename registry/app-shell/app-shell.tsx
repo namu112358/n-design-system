@@ -15,7 +15,7 @@ import {
   useSidebar,
 } from "@n-design-system/ui";
 import type { LucideIcon } from "lucide-react";
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 export type AppShellMenuItem = { href: string; label: string; icon: LucideIcon };
 export type AppShellMenuGroup = {
@@ -96,6 +96,15 @@ type MenuGroupProps = Required<Pick<AppShellProps, "currentHref" | "renderLink">
 
 function MenuGroup({ group: { label, defaultClosed = false, items }, currentHref, renderLink }: MenuGroupProps) {
   const { setOpenMobile } = useSidebar();
+  const hasCurrent = items.some(({ href }) => href === currentHref);
+  const [open, setOpen] = useState(hasCurrent || !defaultClosed);
+  const [hadCurrent, setHadCurrent] = useState(hasCurrent);
+  // 画面の中のリンクなどから移ってきたときも開く。開いた後は、手で閉じられる
+  if (hasCurrent !== hadCurrent) {
+    setHadCurrent(hasCurrent);
+    if (hasCurrent) setOpen(true);
+  }
+
   const links = (
     <SidebarMenu>
       {items.map(({ href, label: itemLabel, icon: Icon }) => (
@@ -123,9 +132,8 @@ function MenuGroup({ group: { label, defaultClosed = false, items }, currentHref
       </SidebarGroup>
     );
   }
-  const hasCurrent = items.some(({ href }) => href === currentHref);
   return (
-    <SidebarGroupCollapsible label={label} defaultOpen={hasCurrent || !defaultClosed}>
+    <SidebarGroupCollapsible label={label} open={open} onOpenChange={setOpen}>
       {links}
     </SidebarGroupCollapsible>
   );
