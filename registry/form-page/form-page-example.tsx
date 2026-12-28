@@ -1,3 +1,5 @@
+"use client";
+
 import { Checkbox } from "@n-design-system/ui";
 import { useState } from "react";
 

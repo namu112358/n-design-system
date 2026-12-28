@@ -1,3 +1,5 @@
+"use client";
+
 import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@n-design-system/ui";
 import { useRef, useState } from "react";
 

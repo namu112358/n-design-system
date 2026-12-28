@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, SidebarInset, SidebarProvider, SidebarTrigger } from "@n-design-system/ui";
 import { MessageSquareIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";

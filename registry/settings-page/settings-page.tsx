@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, Notice } from "@n-design-system/ui";
 import { useId, type FormEvent, type ReactNode } from "react";
 

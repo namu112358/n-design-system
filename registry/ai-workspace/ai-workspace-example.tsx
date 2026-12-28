@@ -1,3 +1,5 @@
+"use client";
+
 import { ChartColumnIcon, LayoutDashboardIcon, SettingsIcon, UsersIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 
