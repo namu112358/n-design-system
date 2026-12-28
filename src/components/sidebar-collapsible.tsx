@@ -90,6 +90,51 @@ function SidebarGroupCollapsible({
   )
 }
 
+function usePopupOpen(iconOnly: boolean) {
+  const [popupOpen, setPopupOpen] = React.useState(false)
+  // 残しておくと、次にアイコンだけに畳んだときに勝手に開く
+  if (popupOpen && !iconOnly) setPopupOpen(false)
+  return [popupOpen, setPopupOpen] as const
+}
+
+/** アイコンだけの間、親の横に出す子の一覧 */
+function ChildrenPopup({
+  label,
+  onSelect,
+  children,
+}: {
+  label: string
+  onSelect: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <Popover.Portal>
+      <Popover.Positioner
+        side="right"
+        align="start"
+        sideOffset={8}
+        className="isolate z-50"
+      >
+        <Popover.Popup
+          data-slot="sidebar-menu-collapsible-popup"
+          className="max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-y-auto rounded-lg bg-sidebar p-1 text-sidebar-foreground shadow-md ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none"
+          onClick={(event) => {
+            // 子を選んだら閉じる
+            if ((event.target as Element).closest("a, button")) {
+              onSelect()
+            }
+          }}
+        >
+          <Popover.Title className="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">
+            {label}
+          </Popover.Title>
+          <ul className="flex flex-col gap-1">{children}</ul>
+        </Popover.Popup>
+      </Popover.Positioner>
+    </Popover.Portal>
+  )
+}
+
 export type SidebarMenuCollapsibleProps = OpenProps &
   Omit<React.ComponentProps<"li">, "ref"> & {
     icon?: React.ReactNode
@@ -111,12 +156,9 @@ function SidebarMenuCollapsible({
 }: SidebarMenuCollapsibleProps) {
   const iconOnly = useIconOnly()
   const [open, setOpen] = useOpen({ defaultOpen, open: openProp, onOpenChange })
-  const [popupOpen, setPopupOpen] = React.useState(false)
+  const [popupOpen, setPopupOpen] = usePopupOpen(iconOnly)
   const panelId = React.useId()
   const expanded = open && !iconOnly
-
-  // 残しておくと、次にアイコンだけに畳んだときに勝手に開く
-  if (popupOpen && !iconOnly) setPopupOpen(false)
 
   return (
     <Collapsible.Root open={expanded} render={<SidebarMenuItem {...props} />}>
@@ -151,30 +193,9 @@ function SidebarMenuCollapsible({
             )}
           />
         </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Positioner
-            side="right"
-            align="start"
-            sideOffset={8}
-            className="isolate z-50"
-          >
-            <Popover.Popup
-              data-slot="sidebar-menu-collapsible-popup"
-              className="max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-y-auto rounded-lg bg-sidebar p-1 text-sidebar-foreground shadow-md ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none"
-              onClick={(event) => {
-                // 子を選んだら閉じる
-                if ((event.target as Element).closest("a, button")) {
-                  setPopupOpen(false)
-                }
-              }}
-            >
-              <Popover.Title className="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">
-                {label}
-              </Popover.Title>
-              <ul className="flex flex-col gap-1">{children}</ul>
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
+        <ChildrenPopup label={label} onSelect={() => setPopupOpen(false)}>
+          {children}
+        </ChildrenPopup>
       </Popover.Root>
       <Collapsible.Panel id={panelId} className={panelClassName}>
         <SidebarMenuSub>{children}</SidebarMenuSub>
