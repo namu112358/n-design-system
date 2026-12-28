@@ -132,6 +132,26 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "next-steps",
+      "type": "registry:component",
+      "title": "Next Steps",
+      "description": "済みの印と開閉が付いた、ホームに置く「はじめの準備」と「次にやること」の案内のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.9.0",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/next-steps/next-steps.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/next-steps/next-steps-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

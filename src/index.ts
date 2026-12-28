@@ -1,3 +1,4 @@
+export * from "./components/accordion.js";
 export * from "./components/badge.js";
 export * from "./components/bubble.js";
 export { Button, buttonVariants, type ButtonProps } from "./components/button.js";
