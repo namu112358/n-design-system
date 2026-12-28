@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@n-design-system/ui";
 
 type EmptyStateProps = {

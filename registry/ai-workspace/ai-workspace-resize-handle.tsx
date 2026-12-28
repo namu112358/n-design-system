@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 
 export const DEFAULT_CHAT_WIDTH = 384;
