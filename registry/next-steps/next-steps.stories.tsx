@@ -135,19 +135,24 @@ export const LinkAction = meta.story({
 });
 
 function RemovedWhenDone() {
-  const [ids, setIds] = useState(["1 つ目", "2 つ目"]);
+  const [ids, setIds] = useState(["1 つ目", "2 つ目", "3 つ目"]);
+  const remove = (id: string) => setIds((current) => current.filter((other) => other !== id));
   return (
-    <NextSteps
-      title="次にやること"
-      steps={ids.map((id) => ({
-        id,
-        title: id,
-        description: "済むと、一覧から外れます。",
-        isDone: false,
-        actions: <Button onClick={() => setIds(ids.filter((other) => other !== id))}>済みにする</Button>,
-      }))}
-      done={{ title: "いまやることはありません" }}
-    />
+    <main className="p-6">
+      {/* 案内の外で入力している間に、済みになることがある */}
+      <input aria-label="メモ" className="mb-6 border" onChange={() => remove("1 つ目")} />
+      <NextSteps
+        title="次にやること"
+        steps={ids.map((id) => ({
+          id,
+          title: id,
+          description: "済むと、一覧から外れます。",
+          isDone: false,
+          actions: <Button onClick={() => remove(id)}>{id}を済みにする</Button>,
+        }))}
+        done={{ title: "いまやることはありません" }}
+      />
+    </main>
   );
 }
 
@@ -155,9 +160,15 @@ function RemovedWhenDone() {
 export const Removed = meta.story({
   render: () => <RemovedWhenDone />,
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "済みにする" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "まだ 2 つ目" })).toHaveFocus());
-    await userEvent.click(canvas.getByRole("button", { name: "済みにする" }));
+    // 次にやるもの以外を外した後に、案内の外で入力しても、フォーカスを奪わない
+    await userEvent.click(canvas.getByRole("button", { name: "まだ 2 つ目" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "2 つ目を済みにする" }));
+    const memo = canvas.getByRole("textbox", { name: "メモ" });
+    await userEvent.type(memo, "a");
+    await expect(canvas.queryByRole("button", { name: "まだ 1 つ目" })).toBeNull();
+    await expect(memo).toHaveFocus();
+
+    await userEvent.click(await canvas.findByRole("button", { name: "3 つ目を済みにする" }));
     await waitFor(() => expect(canvas.getByText("いまやることはありません")).toHaveFocus());
   },
 });

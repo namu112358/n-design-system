@@ -128,7 +128,10 @@ function useOpenSteps(nextId: string | undefined) {
     if (focusedNextId.current === nextId) return;
     focusedNextId.current = nextId;
     // 押したボタンは畳まれて消えるので、フォーカスを次の見出しか、済んだ知らせに移す
-    if (hasFocus.current) boxRef.current?.querySelector<HTMLElement>("[data-next]")?.focus();
+    // 案内の外の入力欄などにいるときは、奪わない
+    const box = boxRef.current;
+    const isOutside = document.activeElement !== document.body && !box?.contains(document.activeElement);
+    if (hasFocus.current && !isOutside) box?.querySelector<HTMLElement>("[data-next]")?.focus();
     // 先に畳むと、押したボタンが消えてフォーカスを移せない
     if (nextId === undefined) setShowSteps(false);
   }, [nextId]);
