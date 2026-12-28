@@ -17,7 +17,7 @@ import {
   ToggleGroupItem,
 } from "@n-design-system/ui";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 type SortValue = string | number | null;
 type Sort = { key: string; descending: boolean };
@@ -26,7 +26,7 @@ export type RecordColumn<Row> = {
   key: string;
   label: string;
   cell: (row: Row) => ReactNode;
-  /** 渡すと、この列で並べ替えられる。漢字の名前は読みを、日付は「2026-12-28」の形で返す。空の行は最後に並ぶ */
+  /** 渡すと、この列で並べ替えられる。漢字の名前は読みを、日付は「2026-12-28」の形で返す。null と空の文字は最後に並ぶ */
   sortValue?: (row: Row) => SortValue;
   /** 金額や件数の列。幅が広いときに右へそろえる */
   isNumeric?: boolean;
@@ -78,6 +78,7 @@ export function ListPageRecords<Row>({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [sort, setSort] = useState(defaultSort);
+  const conditionsRef = useRef<HTMLDivElement>(null);
 
   const sortable = [name, ...columns].filter(({ sortValue }) => sortValue);
   const filtered = rows.filter(
@@ -90,11 +91,19 @@ export function ListPageRecords<Row>({
   function clearConditions() {
     setQuery("");
     setSelected({});
+    // 押したボタンは消えるので、フォーカスを条件の欄に移す
+    conditionsRef.current?.focus();
   }
 
   return (
     <div className="@container flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        ref={conditionsRef}
+        role="group"
+        aria-label="表示の条件"
+        tabIndex={-1}
+        className="flex flex-wrap items-center gap-2 outline-none"
+      >
         {getSearchText && (
           <InputGroup className="@2xl:w-64">
             <InputGroupAddon>
@@ -299,7 +308,7 @@ function ColumnHead({ column: { label, sortValue, isNumeric }, sort, onSort }: C
       aria-sort={direction}
       className={cn(align)}
     >
-      <Button variant="ghost" size="sm" className={cn("text-sm", isNumeric ? "-mr-2.5" : "-ml-2.5")} onClick={onSort}>
+      <Button variant="ghost" size="sm" className={cn("text-sm", isNumeric ? "-mr-2 pr-2" : "-ml-2 pl-2")} onClick={onSort}>
         {label}
         <Icon aria-hidden className={cn(!sort && "text-muted-foreground")} />
       </Button>
@@ -396,10 +405,14 @@ function sortRows<Row>(rows: Row[], sortValue?: (row: Row) => SortValue, descend
   return rows.toSorted((rowA, rowB) => {
     const a = sortValue(rowA);
     const b = sortValue(rowB);
-    if (a === null || b === null) return Number(a === null) - Number(b === null);
+    if (isEmpty(a) || isEmpty(b)) return Number(isEmpty(a)) - Number(isEmpty(b));
     const order = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "ja");
     return descending ? -order : order;
   });
+}
+
+function isEmpty(value: SortValue) {
+  return value === null || value === "";
 }
 
 function sortToValue({ key, descending }: Sort) {

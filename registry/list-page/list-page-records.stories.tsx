@@ -90,6 +90,7 @@ export const Search = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "条件を消す" }));
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(5);
     await expect(search).toHaveValue("");
+    await expect(canvas.getByRole("group", { name: "表示の条件" })).toHaveFocus();
   },
 });
 
@@ -112,6 +113,11 @@ export const Narrow = meta.story({
 export const InAppShell = meta.story({
   args: { title: undefined },
   globals: { viewport: { value: "desktop" } },
+  play: async ({ canvas }) => {
+    // 右端の見出しのボタンで、表が横にはみ出さない
+    const frame = canvas.getByRole("table", { name: "備品の一覧" }).parentElement!;
+    await expect(frame.scrollWidth).toBe(frame.clientWidth);
+  },
   render: (args) => (
     <AppShell
       name="サンプルクラウド"
