@@ -8,9 +8,14 @@
       "type": "registry:component",
       "title": "Empty State",
       "description": "データがまだないときに表示する画面のひな型",
-      "dependencies": ["@n-design-system/ui@0.1.0"],
+      "dependencies": [
+        "@n-design-system/ui@0.1.0"
+      ],
       "files": [
-        { "path": "registry/empty-state/empty-state.tsx", "type": "registry:component" }
+        {
+          "path": "registry/empty-state/empty-state.tsx",
+          "type": "registry:component"
+        }
       ]
     }
   ]
