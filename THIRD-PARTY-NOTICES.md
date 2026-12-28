@@ -30,7 +30,7 @@ SOFTWARE.
 
 ## shadcn-storybook-registry
 
-`src/components/` の Story(Button と SidebarCollapsible を除く)は [lloydrichards/shadcn-storybook-registry](https://github.com/lloydrichards/shadcn-storybook-registry) のコードをもとにしています。Story は npm のパッケージには含まれません。
+`src/components/` の Story(Button、SidebarCollapsible、Tabs を除く)は [lloydrichards/shadcn-storybook-registry](https://github.com/lloydrichards/shadcn-storybook-registry) のコードをもとにしています。Story は npm のパッケージには含まれません。
 
 ```text
 MIT License
