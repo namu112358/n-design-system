@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
 
 import { useIsMobile } from "../hooks/use-mobile.js"
+import { SidebarIconOnlyContext } from "../hooks/use-sidebar-icon-only.js"
 import { Button } from "./button.js"
 import { Input } from "./input.js"
 import { Separator } from "./separator.js"
@@ -244,7 +245,11 @@ function Sidebar({
           data-slot="sidebar-inner"
           className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
         >
-          {children}
+          <SidebarIconOnlyContext.Provider
+            value={state === "collapsed" && collapsible === "icon"}
+          >
+            {children}
+          </SidebarIconOnlyContext.Provider>
         </div>
       </div>
     </div>
