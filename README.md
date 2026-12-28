@@ -58,7 +58,7 @@ import { Button } from "@n-design-system/ui";
 
 <!-- x-release-please-start-version -->
 ```sh
-npx shadcn add namu112358/n-design-system/empty-state#0.6.1
+npx shadcn add namu112358/n-design-system/empty-state#0.7.0
 ```
 <!-- x-release-please-end -->
 
