@@ -1,0 +1,360 @@
+"use client";
+
+import { useMemo, useReducer, useRef, useState } from "react";
+
+import type { AiChatMessage } from "@/components/ai-workspace-chat";
+import {
+  isEmpty,
+  isVisible,
+  keysOf,
+  type FieldDef,
+  type FormValue,
+  type FormValues,
+} from "@/components/form-page-field";
+
+/** AI の返答。values を返すと、アプリ画面の欄に入る */
+export type ChatFormReply = {
+  text?: string;
+  values?: FormValues;
+  /** values をどこから読み取ったか。欄に「〜から」と出し、確かめてもらう */
+  source?: string;
+  /** いまの質問を後に回す */
+  skip?: boolean;
+};
+
+export type ChatFormOptions = {
+  /** 項目の定義。この順に聞く */
+  fields: FieldDef[];
+  initialValues?: FormValues;
+  /** 会話の最初に出す文 */
+  greeting: string;
+  /** 項目ごとの聞き方と、ボタンで出す返事の候補。省いた項目は、項目名で聞く */
+  questions?: Record<string, { text: string; suggestions?: string[] } | undefined>;
+  /** 値の間違いを、キーごとに返す。チャットから入る値は、間違いがあると欄に入れない */
+  check?: (values: FormValues) => Record<string, string | undefined>;
+  /** 入力欄に書かれた文への返答。field は、いま聞いている項目 */
+  reply: (text: string, context: { field?: FieldDef; values: FormValues }) => Promise<ChatFormReply>;
+};
+
+type Message = Omit<AiChatMessage, "choices"> & {
+  /** 質問のとき、聞いている項目。すべて聞き終えた文は END */
+  asks?: string;
+  /** アプリ画面で入れた知らせのとき、その項目 */
+  edited?: string;
+};
+
+type State = {
+  values: FormValues;
+  skipped: string[];
+  /** キーごとの、読み取った元 */
+  sources: Record<string, string | undefined>;
+  log: Message[];
+  nextId: number;
+  /** チャットで入れる前の値 */
+  history: FormValues[];
+  /** アプリ画面で入力している途中の項目と、その前の値 */
+  editing: { fieldId: string; before: FormValues } | null;
+  /** 画面に見せる項目 */
+  reveal: { fieldId?: string; count: number };
+  /** チャットから入ったばかりの項目 */
+  filled: { fieldIds: string[]; count: number };
+};
+
+type Action =
+  | { type: "edit"; key: string; value: FormValue }
+  | { type: "settle"; leavesForm: boolean }
+  | { type: "say"; text: string }
+  | { type: "answer"; values: FormValues }
+  | { type: "reply"; reply: ChatFormReply; askedId?: string }
+  | { type: "skip" | "undo" | "restart" | "confirm" | "reveal" };
+
+const END = "end";
+
+const pick = (values: FormValues, keys: string[]): FormValues =>
+  Object.fromEntries(keys.map((key) => [key, values[key]]));
+const isSame = (a: FormValues, b: FormValues) =>
+  Object.keys(a).every((key) => JSON.stringify(a[key] ?? "") === JSON.stringify(b[key] ?? ""));
+const hasEmpty = (field: FieldDef, values: FormValues) => keysOf(field).some((key) => isEmpty(values[key]));
+
+/** アプリ画面で直した値は、「ひとつ前の答えを取り消す」で戻さない */
+const forget = (history: FormValues[], key: string) =>
+  history
+    .map((before) => pick(before, Object.keys(before).filter((item) => item !== key)))
+    .filter((before) => Object.keys(before).length > 0);
+const quote = (fields: FieldDef[]) => fields.map((field) => `「${field.label}」`).join("");
+
+/** 選ぶ項目は変えた時点、打ち込む項目は欄を離れた時点で、入れ終わったとみなす */
+const isTyped = (field: FieldDef) => !["select", "radio", "checkboxes"].includes(field.type);
+
+/** 会話に出す値 */
+export function formatValue(field: FieldDef, value: FormValue | undefined): string {
+  if (field.type === "grid" || isEmpty(value)) return "";
+  if ("options" in field) {
+    const chosen = Array.isArray(value) ? value : [value];
+    return field.options.filter((option) => chosen.includes(option.value)).map((option) => option.label).join("、");
+  }
+  if (field.type === "number") return `${value!.toLocaleString("ja-JP")}${field.unit ? ` ${field.unit}` : ""}`;
+  if (field.type === "date") return String(value).split("-").map(Number).join("/");
+  return String(value);
+}
+
+/** AI が返した値が、項目の種類に合うか */
+function accepts(field: FieldDef, value: FormValue | undefined) {
+  if (isEmpty(value)) return false;
+  switch (field.type) {
+    case "number":
+    case "grid":
+      return Number.isFinite(value);
+    case "select":
+    case "radio":
+      return field.options.some((option) => option.value === value);
+    case "checkboxes":
+      return Array.isArray(value) && value.every((item) => field.options.some((option) => option.value === item));
+    case "date":
+      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+    default:
+      return typeof value === "string";
+  }
+}
+
+type Rules = Pick<ChatFormOptions, "fields" | "questions" | "check">;
+
+/** いま聞く項目。空いている項目のうち、いちばん上のもの。入力の途中では、次へ進まない */
+function findAsking({ fields }: Rules, { values, skipped, editing }: State) {
+  return fields.find((field) => {
+    if (!isVisible(field, values) || skipped.includes(field.id)) return false;
+    return hasEmpty(field, editing?.fieldId === field.id ? editing.before : values);
+  });
+}
+
+function push(state: State, message: Omit<Message, "id">): State {
+  return { ...state, nextId: state.nextId + 1, log: [...state.log, { ...message, id: String(state.nextId) }] };
+}
+
+/** 次に聞く項目が変わっていれば、質問を足す */
+function ask(rules: Rules, state: State): State {
+  const field = findAsking(rules, state);
+  const asked = state.log.findLast((message) => message.asks)?.asks;
+  if (asked === (field?.id ?? END)) return state;
+  if (field) {
+    const text = rules.questions?.[field.id]?.text ?? `${field.label}を教えてください。`;
+    return push(state, { role: "assistant", text, asks: field.id });
+  }
+  const left = rules.fields.filter((item) => isVisible(item, state.values) && hasEmpty(item, state.values));
+  const note = left.length > 0 ? `後に回した ${left.length} 項目は、アプリ画面でいつでも入れられます。` : "";
+  return push(state, { role: "assistant", text: `質問は以上です。内容を確かめて、保存してください。${note}`, asks: END });
+}
+
+function show(state: State, fieldId?: string): State {
+  return { ...state, reveal: { fieldId, count: state.reveal.count + 1 } };
+}
+
+/** チャットから値を入れる。項目にない値と、間違いのある値は入れない */
+function fill(rules: Rules, state: State, incoming: FormValues, source?: string) {
+  const { fields, check } = rules;
+  const merged = { ...state.values, ...incoming };
+  const errors = check?.(merged) ?? {};
+  const touched = fields.filter((field) => keysOf(field).some((key) => key in incoming));
+  const isValid = (field: FieldDef) =>
+    isVisible(field, merged) &&
+    keysOf(field).every((key) => !(key in incoming) || (accepts(field, incoming[key]) && !errors[key]));
+  const filled = touched.filter(isValid);
+  const rejected = touched
+    .filter((field) => !filled.includes(field))
+    .map((field) => ({ field, reason: keysOf(field).map((key) => key in incoming && errors[key]).find(Boolean) }));
+
+  const keys = filled.flatMap(keysOf).filter((key) => key in incoming);
+  if (keys.length === 0) return { state, filled, rejected };
+  const next: State = {
+    ...state,
+    values: { ...state.values, ...pick(incoming, keys) },
+    skipped: state.skipped.filter((id) => !filled.some((field) => field.id === id)),
+    sources: { ...state.sources, ...Object.fromEntries(keys.map((key) => [key, source])) },
+    history: [...state.history, pick(state.values, keys)],
+    filled: { fieldIds: filled.map((field) => field.id), count: state.filled.count + 1 },
+  };
+  return { state: next, filled, rejected };
+}
+
+function settle(rules: Rules, state: State): State {
+  const { editing, values } = state;
+  const field = rules.fields.find((item) => item.id === editing?.fieldId);
+  if (!editing || !field) return state;
+  const next = { ...state, editing: null };
+  if (isSame(editing.before, values) || keysOf(field).every((key) => isEmpty(values[key]))) return next;
+  const shown = formatValue(field, values[field.id]);
+  // 続けて選び直したときは、知らせを増やさずに書き換える
+  const last = state.log.findLast((message) => !message.asks);
+  const log = last?.edited === field.id ? state.log.filter((message) => message !== last) : state.log;
+  return push(
+    { ...next, log },
+    { role: "note", text: `アプリ画面で「${field.label}」が入りました${shown && `: ${shown}`}`, edited: field.id },
+  );
+}
+
+function applyReply(rules: Rules, state: State, { reply, askedId }: Extract<Action, { type: "reply" }>): State {
+  let next = reply.text ? push(state, { role: "assistant", text: reply.text }) : state;
+  const result = fill(rules, next, reply.values ?? {}, reply.source);
+  next = result.state;
+  const others = result.filled.filter((field) => field.id !== askedId);
+  if (others.length > 0) {
+    const [first] = result.filled;
+    const only = result.filled.length === 1 && first && formatValue(first, next.values[first.id]);
+    next = push(next, { role: "note", text: `${quote(result.filled)}に入れました${only ? `: ${only}` : ""}` });
+  }
+  for (const { field, reason } of result.rejected) {
+    next = push(next, { role: "note", text: `「${field.label}」には入れていません。${reason ?? "項目に合わない値でした。"}` });
+  }
+  if (reply.skip && askedId) next = { ...next, skipped: [...next.skipped, askedId] };
+  next = ask(rules, next);
+  // 聞いていない項目に入れたときは、そこを見せる
+  const isAnswer = result.filled.length === 0 || others.length < result.filled.length;
+  if (!reply.values && !reply.skip) return next;
+  return show(next, isAnswer ? findAsking(rules, next)?.id : others[0]?.id);
+}
+
+function start({ initialValues = {}, greeting, ...rules }: ChatFormOptions, values = initialValues): State {
+  const state: State = {
+    values,
+    skipped: [],
+    sources: {},
+    log: [{ id: "0", role: "assistant", text: greeting }],
+    nextId: 1,
+    history: [],
+    editing: null,
+    reveal: { count: 1 },
+    filled: { fieldIds: [], count: 0 },
+  };
+  return show(ask(rules, state), findAsking(rules, state)?.id);
+}
+
+function reduce(options: ChatFormOptions, state: State, action: Action): State {
+  const revealAsking = (next: State) => show(next, findAsking(options, next)?.id);
+  switch (action.type) {
+    case "edit": {
+      const field = options.fields.find((item) => keysOf(item).includes(action.key));
+      if (!field) return state;
+      const isEditing = state.editing?.fieldId === field.id;
+      const next: State = {
+        ...state,
+        values: { ...state.values, [action.key]: action.value },
+        sources: { ...state.sources, [action.key]: undefined },
+        skipped: state.skipped.filter((id) => id !== field.id),
+        history: forget(state.history, action.key),
+        editing: isEditing ? state.editing : { fieldId: field.id, before: pick(state.values, keysOf(field)) },
+      };
+      return isTyped(field) ? next : ask(options, settle(options, next));
+    }
+    case "settle": {
+      if (!state.editing) return state;
+      const next = ask(options, settle(options, state));
+      return action.leavesForm ? revealAsking(next) : next;
+    }
+    case "say":
+      return push(state, { role: "user", text: action.text });
+    case "answer": {
+      const field = findAsking(options, state);
+      if (!field) return state;
+      const text = formatValue(field, action.values[field.id]) || "入力しました";
+      return revealAsking(ask(options, fill(options, push(state, { role: "user", text }), action.values).state));
+    }
+    case "reply":
+      return applyReply(options, state, action);
+    case "skip": {
+      const field = findAsking(options, state);
+      if (!field) return state;
+      const next = push(state, { role: "user", text: "あとで入れる" });
+      return revealAsking(ask(options, { ...next, skipped: [...state.skipped, field.id] }));
+    }
+    case "undo": {
+      const before = state.history.at(-1);
+      if (!before) return state;
+      const labels = quote(options.fields.filter((field) => keysOf(field).some((key) => key in before)));
+      const next = push(state, { role: "note", text: `${labels}を、入れる前に戻しました` });
+      const sources = { ...state.sources, ...Object.fromEntries(Object.keys(before).map((key) => [key, undefined])) };
+      const values = { ...state.values, ...before };
+      return revealAsking(ask(options, { ...next, values, sources, history: state.history.slice(0, -1) }));
+    }
+    case "restart": {
+      const next = start(options, state.values);
+      return { ...next, sources: state.sources, reveal: { ...next.reveal, count: state.reveal.count + 1 } };
+    }
+    case "confirm":
+      return { ...state, sources: {} };
+    case "reveal":
+      return revealAsking(state);
+  }
+}
+
+/**
+ * チャットとフォームで、同じ値を持つ。
+ * チャットは空いている項目を上から聞き、答えはフォームに入る。フォームで入れた項目は、チャットが聞かずに飛ばす
+ */
+export function useChatForm(options: ChatFormOptions) {
+  const [state, dispatch] = useReducer(
+    (current: State, action: Action) => reduce(options, current, action),
+    options,
+    (initial) => start(initial),
+  );
+  const [isResponding, setIsResponding] = useState(false);
+  // 新しいチャットを始めた後に、前のチャットへの返答を入れない
+  const conversation = useRef(0);
+
+  const asking = findAsking(options, state);
+  const suggestions = asking && options.questions?.[asking.id]?.suggestions;
+  const messages = useMemo(
+    () =>
+      state.log.map(({ id, role, text }, index): AiChatMessage => {
+        const isLast = index === state.log.length - 1;
+        return { id, role, text, choices: isLast ? suggestions : undefined };
+      }),
+    [state.log, suggestions],
+  );
+
+  async function send(text: string) {
+    const current = conversation.current;
+    dispatch({ type: "say", text });
+    setIsResponding(true);
+    const reply = await options
+      .reply(text, { field: asking, values: state.values })
+      .catch((): ChatFormReply => ({ text: "返答を受け取れませんでした。もう一度送ってください。" }));
+    if (current !== conversation.current) return;
+    dispatch({ type: "reply", reply, askedId: asking?.id });
+    setIsResponding(false);
+  }
+
+  return {
+    values: state.values,
+    skipped: state.skipped,
+    sources: state.sources,
+    reveal: state.reveal,
+    filled: state.filled,
+    messages,
+    isResponding,
+    /** いま聞いている項目 */
+    asking,
+    check: options.check,
+    canUndo: state.history.length > 0,
+    send,
+    /** チャットの中の入力欄で答える */
+    answer: (values: FormValues) => dispatch({ type: "answer", values }),
+    skip: () => dispatch({ type: "skip" }),
+    undo: () => dispatch({ type: "undo" }),
+    /** フォームで値を変える */
+    edit: (key: string, value: FormValue) => dispatch({ type: "edit", key, value }),
+    /** フォームの欄を離れた。チャットに移ったときは leavesForm を true にする */
+    settle: (leavesForm: boolean) => dispatch({ type: "settle", leavesForm }),
+    /** 値を残したまま、会話を最初から始める */
+    restart: () => {
+      conversation.current += 1;
+      setIsResponding(false);
+      dispatch({ type: "restart" });
+    },
+    /** 読み取った元の印を消す。保存したときなどに呼ぶ */
+    confirmSources: () => dispatch({ type: "confirm" }),
+    /** いま聞いている項目まで、フォームを動かす */
+    revealAsking: () => dispatch({ type: "reveal" }),
+  };
+}
+
+export type ChatForm = ReturnType<typeof useChatForm>;

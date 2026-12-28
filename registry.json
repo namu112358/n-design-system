@@ -152,6 +152,58 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "chat-form",
+      "type": "registry:component",
+      "title": "Chat Form",
+      "description": "AI チャットの答えがフォームに入り、フォームで入れた項目はチャットが飛ばす、連動する入力画面のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.10.0",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/chat-form/use-chat-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/chat-form/chat-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/chat-form/chat-form-example.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-sidebar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-resize-handle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/form-page/form-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/form-page/form-page-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/form-page/form-page-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

@@ -3,7 +3,11 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "paths": { "@n-design-system/ui": ["../src/index.ts"] }
+    "paths": {
+      "@n-design-system/ui": ["../src/index.ts"],
+      "@/components/ai-workspace*": ["./ai-workspace/ai-workspace*"],
+      "@/components/form-page*": ["./form-page/form-page*"]
+    }
   },
   "include": ["."]
 }

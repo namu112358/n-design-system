@@ -4,7 +4,15 @@ import { Checkbox } from "@n-design-system/ui";
 import { useState } from "react";
 
 import { FormPage, FormPageSection } from "./form-page";
-import { FormPageField, isEmpty, keysOf, type FieldDef, type FormValue, type FormValues } from "./form-page-field";
+import {
+  FormPageField,
+  isEmpty,
+  isVisible,
+  keysOf,
+  type FieldDef,
+  type FormValue,
+  type FormValues,
+} from "./form-page-field";
 
 // ここから下はダミーのデータと動作。項目の定義、入力の検査、保存は、アプリのものに置き換える
 
@@ -16,7 +24,7 @@ const yesNo = [
   { value: "no", label: "なし" },
 ];
 
-const sections: SectionDef[] = [
+export const sections: SectionDef[] = [
   {
     id: "exhibitor",
     title: "出展者",
@@ -88,7 +96,7 @@ const initialValues: FormValues = {
   "staff.1 日目.設営": 6,
 };
 
-type Errors = Record<string, string | undefined>;
+export type Errors = Record<string, string | undefined>;
 
 function rangeError(field: FieldDef, value: FormValue | undefined) {
   // 年を 2 桁で入れると、0030 年などになる
@@ -99,12 +107,8 @@ function rangeError(field: FieldDef, value: FormValue | undefined) {
 }
 
 /** 未入力は間違いにしない。入れた値だけを確かめる */
-function validate(values: FormValues, form: HTMLFormElement): Errors {
+export function checkValues(values: FormValues): Errors {
   const errors: Errors = {};
-  // 途中まで入れた日付は値が空になるので、欄に聞く
-  for (const input of form.querySelectorAll<HTMLInputElement>("input[type=date]")) {
-    if (input.validity.badInput) errors[input.name] = "年は 4 桁で、月と日も入れてください。";
-  }
   // 絞り込みで隠れている欄もあるので、範囲は値で確かめる
   for (const field of sections.flatMap((section) => section.fields)) {
     if (!isVisible(field, values)) continue;
@@ -121,10 +125,18 @@ function validate(values: FormValues, form: HTMLFormElement): Errors {
   return errors;
 }
 
-const save = (_values: FormValues) => new Promise((resolve) => setTimeout(resolve, 600));
+export function validate(values: FormValues, form: HTMLFormElement): Errors {
+  const errors = checkValues(values);
+  // 途中まで入れた日付は値が空になるので、欄に聞く
+  for (const input of form.querySelectorAll<HTMLInputElement>("input[type=date]")) {
+    if (input.validity.badInput) errors[input.name] = "年は 4 桁で、月と日も入れてください。";
+  }
+  return errors;
+}
 
-const isVisible = (field: FieldDef, values: FormValues) => field.showWhen?.(values) ?? true;
-const emptyKeys = (field: FieldDef, values: FormValues) =>
+export const save = (_values: FormValues) => new Promise((resolve) => setTimeout(resolve, 600));
+
+export const emptyKeys = (field: FieldDef, values: FormValues) =>
   field.optional || !isVisible(field, values) ? [] : keysOf(field).filter((key) => isEmpty(values[key]));
 
 function useFormPage() {

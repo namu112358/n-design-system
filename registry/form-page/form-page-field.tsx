@@ -20,7 +20,7 @@ import {
   TableRow,
   Textarea,
 } from "@n-design-system/ui";
-import type { ComponentProps, KeyboardEvent } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 
 import { FormPageItem } from "./form-page";
 
@@ -59,16 +59,21 @@ export function isEmpty(value: FormValue | undefined) {
   return value == null || value === "" || (Array.isArray(value) && value.length === 0);
 }
 
+/** ほかの答えによって出す項目を、いま出すか */
+export const isVisible = (field: FieldDef, values: FormValues) => field.showWhen?.(values) ?? true;
+
 type FormPageFieldProps = {
   field: FieldDef;
   values: FormValues;
   /** キーごとの間違い */
   errors: Record<string, string | undefined>;
   onChange: (key: string, value: FormValue) => void;
+  /** 「未入力」「任意」の代わりに出す印 */
+  badge?: ReactNode;
 };
 
-export function FormPageField({ field, values, errors, onChange }: FormPageFieldProps) {
-  if (field.type === "grid") return <NumberGrid {...{ field, values, errors, onChange }} />;
+export function FormPageField({ field, values, errors, onChange, badge }: FormPageFieldProps) {
+  if (field.type === "grid") return <NumberGrid {...{ field, values, errors, onChange, badge }} />;
   return (
     <FormPageItem
       label={field.label}
@@ -76,6 +81,7 @@ export function FormPageField({ field, values, errors, onChange }: FormPageField
       error={errors[field.id]}
       optional={field.optional}
       isEmpty={isEmpty(values[field.id])}
+      badge={badge}
       isGroup={field.type === "radio" || field.type === "checkboxes"}
     >
       <FieldInput field={field} value={values[field.id] ?? null} onChange={(value) => onChange(field.id, value)} />
@@ -89,7 +95,8 @@ type FieldInputProps = {
   onChange: (value: FormValue) => void;
 };
 
-function FieldInput({ field, value, onChange }: FieldInputProps) {
+/** 種類に合わせた入力欄だけを出す。項目名は、Field で囲んで付ける */
+export function FieldInput({ field, value, onChange }: FieldInputProps) {
   const text = {
     name: field.id,
     value: typeof value === "string" ? value : "",
@@ -171,19 +178,22 @@ function moveByRow(event: KeyboardEvent<HTMLTableElement>) {
   next?.select();
 }
 
-type NumberGridProps = Pick<FormPageFieldProps, "values" | "errors" | "onChange"> & { field: FieldDef & GridDef };
+type NumberGridProps = Pick<FormPageFieldProps, "values" | "errors" | "onChange" | "badge"> & { field: FieldDef & GridDef };
 
 /** 行と列のある数字の表 */
-function NumberGrid({ field, values, errors, onChange }: NumberGridProps) {
+function NumberGrid({ field, values, errors, onChange, badge }: NumberGridProps) {
   const sum = (column: Option) =>
     field.rows.reduce((total, row) => total + Number(values[cellKey(field.id, row, column)] ?? 0), 0);
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium">
-        {field.label}
-        <span className="text-muted-foreground font-normal">(単位: {field.unit})</span>
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-medium">
+          {field.label}
+          <span className="text-muted-foreground font-normal">(単位: {field.unit})</span>
+        </p>
+        {badge}
+      </div>
       {field.hint && <p className="text-muted-foreground text-sm">{field.hint}</p>}
       <Table aria-label={field.label} onKeyDownCapture={moveByRow}>
         <TableHeader>
