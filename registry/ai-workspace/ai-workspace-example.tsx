@@ -1,5 +1,5 @@
 import { ChartColumnIcon, LayoutDashboardIcon, SettingsIcon, UsersIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 
 import { AiWorkspace } from "./ai-workspace";
 import type { AiChatMessage } from "./ai-workspace-chat";
@@ -15,9 +15,9 @@ const menu = [
   { id: "settings", label: "設定", icon: SettingsIcon },
 ];
 
-const conversation = (question: string, answer: string): AiChatMessage[] => [
+const conversation = (question: string, answer: string, choices?: string[]): AiChatMessage[] => [
   { id: "1", role: "user", text: question },
-  { id: "2", role: "assistant", text: answer },
+  { id: "2", role: "assistant", text: answer, choices },
 ];
 
 const initialChats: Chat[] = [
@@ -28,6 +28,7 @@ const initialChats: Chat[] = [
     messages: conversation(
       "今月の売上を要約して",
       "今月の売上は 482 万円で、先月より 12% 増えました。\n\n伸びの多くは、既存の顧客のプラン変更によるものです。新規の契約は先月とほぼ同じでした。",
+      ["顧客ごとの内訳を見る", "先月と比べる"],
     ),
   },
   {
@@ -64,7 +65,12 @@ const deals = [
 
 const newChat = (): Chat => ({ id: crypto.randomUUID(), title: "新しいチャット", group: "今日", messages: [] });
 
-export function AiWorkspaceExample({ defaultChatSide }: { defaultChatSide?: "left" | "right" }) {
+type AiWorkspaceExampleProps = Pick<
+  ComponentProps<typeof AiWorkspace>,
+  "defaultChatSide" | "defaultChatOpen" | "onChatOpenChange" | "unavailableReason"
+>;
+
+export function AiWorkspaceExample(props: AiWorkspaceExampleProps) {
   const [activeMenuId, setActiveMenuId] = useState("dashboard");
   const [chats, setChats] = useState(initialChats);
   const [activeChatId, setActiveChatId] = useState("sales");
@@ -125,7 +131,8 @@ export function AiWorkspaceExample({ defaultChatSide }: { defaultChatSide?: "lef
       messages={activeChat.messages}
       isResponding={respondingIds.includes(activeChatId)}
       onSend={send}
-      defaultChatSide={defaultChatSide}
+      inputNote="AI の回答は、誤っていることがあります。"
+      {...props}
     >
       {activeMenuId === "dashboard" ? (
         <Dashboard />

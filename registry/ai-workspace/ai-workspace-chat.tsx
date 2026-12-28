@@ -8,9 +8,15 @@ import {
   InputGroupTextarea,
 } from "@n-design-system/ui";
 import { ArrowUpIcon, PanelLeftIcon, PanelRightIcon } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-export type AiChatMessage = { id: string; role: "user" | "assistant"; text: string };
+export type AiChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  /** AI が示す返答の候補。最後のメッセージのものだけをボタンで出し、押すとその文を送る */
+  choices?: string[];
+};
 
 type AiWorkspaceChatProps = {
   open: boolean;
@@ -18,6 +24,8 @@ type AiWorkspaceChatProps = {
   messages: AiChatMessage[];
   isResponding: boolean;
   onSend: (text: string) => void;
+  unavailableReason?: string;
+  inputNote?: string;
   side: "left" | "right";
   onToggleSide: () => void;
   className?: string;
@@ -29,12 +37,16 @@ export function AiWorkspaceChat({
   messages,
   isResponding,
   onSend,
+  unavailableReason,
+  inputNote,
   side,
   onToggleSide,
   className = "",
 }: AiWorkspaceChatProps) {
   const sideLabel = side === "left" ? "チャットを右に移す" : "チャットを左に移す";
   const SideIcon = side === "left" ? PanelRightIcon : PanelLeftIcon;
+  const canReply = !isResponding && !unavailableReason;
+  const choices = (canReply && messages.at(-1)?.choices) || [];
 
   return (
     <section aria-label="AI チャット" className={`min-w-0 flex-col ${open ? "flex" : "hidden"} ${className}`}>
@@ -53,7 +65,28 @@ export function AiWorkspaceChat({
         </Button>
       </div>
       <ChatLog open={open} messages={messages} isResponding={isResponding} />
-      <ChatComposer isResponding={isResponding} onSend={onSend} />
+      {choices.length > 0 && (
+        <ul aria-label="返答の候補" className="flex shrink-0 flex-wrap gap-2 px-3 pt-2">
+          {choices.map((choice) => (
+            <li key={choice} className="max-w-full">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-auto max-w-full py-1 text-left wrap-anywhere whitespace-normal"
+                onClick={() => onSend(choice)}
+              >
+                {choice}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {unavailableReason && (
+        <p role="alert" className="text-destructive shrink-0 px-4 pt-2 text-sm">
+          {unavailableReason}
+        </p>
+      )}
+      <ChatComposer canReply={canReply} onSend={onSend} note={inputNote} />
     </section>
   );
 }
@@ -98,9 +131,12 @@ function isSendKey(event: KeyboardEvent) {
   return !event.nativeEvent.isComposing && event.keyCode !== 229;
 }
 
-function ChatComposer({ isResponding, onSend }: Pick<AiWorkspaceChatProps, "isResponding" | "onSend">) {
+type ChatComposerProps = { canReply: boolean; onSend: (text: string) => void; note?: string };
+
+function ChatComposer({ canReply, onSend, note }: ChatComposerProps) {
+  const noteId = useId();
   const [draft, setDraft] = useState("");
-  const canSend = draft.trim() !== "" && !isResponding;
+  const canSend = draft.trim() !== "" && canReply;
 
   function send() {
     if (!canSend) return;
@@ -119,6 +155,7 @@ function ChatComposer({ isResponding, onSend }: Pick<AiWorkspaceChatProps, "isRe
       <InputGroup>
         <InputGroupTextarea
           aria-label="メッセージ"
+          aria-describedby={note ? noteId : undefined}
           placeholder="メッセージを入力"
           className="max-h-40"
           value={draft}
@@ -143,6 +180,11 @@ function ChatComposer({ isResponding, onSend }: Pick<AiWorkspaceChatProps, "isRe
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
+      {note && (
+        <p id={noteId} className="text-muted-foreground mt-1.5 px-1 text-xs">
+          {note}
+        </p>
+      )}
     </form>
   );
 }
