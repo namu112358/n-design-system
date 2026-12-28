@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/namu112358/n-design-system/compare/0.6.1...0.7.0) (2026-12-28)
+
+
+### Features
+
+* 一覧画面のテンプレートと Table、Badge、ConfirmDialog を追加する ([#23](https://github.com/namu112358/n-design-system/issues/23)) ([d667e9f](https://github.com/namu112358/n-design-system/commit/d667e9f7b901486bae1d32a306983c678aa349ff))
+
 ## [0.6.1](https://github.com/namu112358/n-design-system/compare/0.6.0...0.6.1) (2026-12-28)
 
 
