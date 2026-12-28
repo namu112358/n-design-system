@@ -47,7 +47,7 @@ npx shadcn add namu112358/n-design-system/empty-state#0.4.0
 
 ### コンポーネントを増やすとき
 
-いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu と、Tabs だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。
 
 ## テーマ
 
