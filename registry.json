@@ -49,6 +49,25 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:component",
+      "title": "Settings Page",
+      "description": "節ごとに入力欄と保存ボタンを並べた設定画面のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.5.0"
+      ],
+      "files": [
+        {
+          "path": "registry/settings-page/settings-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/settings-page/settings-page-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
