@@ -55,6 +55,22 @@ export const InvalidInput = meta.story({
   },
 });
 
+// Enter を押すと、Base UI はブラウザの検査もする。その結果が、手本の検査と食い違わない
+export const SaveWithEnter = meta.story({
+  args: { onSave: fn(async () => {}) },
+  play: async ({ args, canvas }) => {
+    const section = within(canvas.getByRole("region", { name: "通知" }));
+    const email = section.getByRole("textbox", { name: "通知の送り先" });
+    await userEvent.clear(email);
+    await userEvent.type(email, "{Enter}");
+    await expect(email).toHaveAccessibleDescription("「@」を含めて入力してください。");
+    await userEvent.type(email, "info@{Enter}");
+    await waitFor(() => expect(section.getByRole("status")).toHaveTextContent("保存しました。"));
+    await expect(args.onSave).toHaveBeenCalledOnce();
+    await expect(email).not.toHaveAttribute("aria-invalid", "true");
+  },
+});
+
 export const SaveFailed = meta.story({
   args: { onSave: () => Promise.reject(new Error()) },
   play: async ({ canvas }) => {
