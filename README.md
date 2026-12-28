@@ -59,14 +59,14 @@ pnpm verify      # CI と同じ検査をまとめて実行
 
 PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)にし、squash merge します。Release Please がタイトルから版と変更履歴を作ります。
 
-`automerge` ラベルを付けた PR は、検査が通ると Mergify がマージします。Release Please が作るリリース用の PR は対象外で、手動でマージします。
+`automerge` ラベルを付けた PR は、検査が通ると Mergify がマージします。Release Please が作るリリース用の PR はラベルがなくても自動でマージされ、続けて npm に公開されます。
 
 ## 最初の公開
 
 1. npm にログインし、`pnpm build && npm publish` で `0.1.0` を手元から公開する
 2. 公開したコミットに `v0.1.0` のタグを付ける
 3. npm のパッケージ設定で、trusted publisher にこのリポジトリの `release.yml` を登録する
-4. GitHub の Actions の変数 `NPM_PUBLISH_ENABLED` を `true` にする
+4. GitHub の Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にし、Actions の変数 `NPM_PUBLISH_ENABLED` を `true` にする(ここからリリース用の PR が作られ、自動で公開される)
 5. 登録から 2 日以内に、`release.yml` から次の版を公開する
 
 Storybook の公開と VRT は、Actions のシークレット `CHROMATIC_PROJECT_TOKEN` を登録すると動きます。
