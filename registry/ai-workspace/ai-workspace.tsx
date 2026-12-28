@@ -31,8 +31,6 @@ type AiWorkspaceProps = AiWorkspaceSidebarProps & {
   /** 最初のチャット欄の幅(px)。変えた幅を覚えておきたいときは、アプリで保存した値を渡す */
   defaultChatWidth?: number;
   onChatWidthChange?: (width: number) => void;
-  /** チャット欄を広げた、または元の幅に戻した */
-  onChatExpandedChange?: (expanded: boolean) => void;
   /** アプリ画面 */
   children: ReactNode;
 };
@@ -52,14 +50,12 @@ export function AiWorkspace({
   onChatSideChange,
   defaultChatWidth = DEFAULT_CHAT_WIDTH,
   onChatWidthChange,
-  onChatExpandedChange,
   children,
   ...sidebar
 }: AiWorkspaceProps) {
   const [chatOpen, setChatOpen] = useState(defaultChatOpen);
   const [chatSide, setChatSide] = useState(defaultChatSide);
   const [chatWidth, setChatWidth] = useState(defaultChatWidth);
-  const [chatExpanded, setChatExpanded] = useState(false);
 
   function changeChatOpen(open: boolean) {
     setChatOpen(open);
@@ -77,19 +73,6 @@ export function AiWorkspace({
     setChatSide(next);
     onChatSideChange?.(next);
   }
-
-  function toggleChatExpanded() {
-    setChatExpanded(!chatExpanded);
-    onChatExpandedChange?.(!chatExpanded);
-  }
-
-  // 広げたときは、画面に余裕があればアプリ画面を 20rem 残し、なければチャット欄だけにする
-  const chatWidthClass = chatExpanded
-    ? "xl:w-[calc(100%-20rem)]"
-    : // 幅を変えたあとでウィンドウを狭めても、アプリ画面に 20rem を残す
-      "lg:w-(--chat-width) lg:max-w-[calc(100%-20rem)]";
-  const appClass = chatExpanded ? "hidden xl:block" : "hidden lg:block";
-  const appBorder = chatSide === "right" ? "border-r" : "border-l";
 
   return (
     <SidebarProvider className="h-svh">
@@ -133,7 +116,8 @@ export function AiWorkspace({
         >
           <AiWorkspaceChat
             key={sidebar.activeChatId}
-            className={`w-full lg:shrink-0 ${chatWidthClass} ${chatSide === "right" ? "lg:order-last" : ""}`}
+            // 幅を変えたあとでウィンドウを狭めても、アプリ画面に 20rem を残す
+            className={`w-full lg:w-(--chat-width) lg:max-w-[calc(100%-20rem)] lg:shrink-0 ${chatSide === "right" ? "lg:order-last" : ""}`}
             open={chatOpen}
             title={chatTitle}
             messages={messages}
@@ -144,10 +128,8 @@ export function AiWorkspace({
             inputNote={inputNote}
             side={chatSide}
             onToggleSide={toggleChatSide}
-            expanded={chatExpanded}
-            onToggleExpanded={toggleChatExpanded}
           />
-          {chatOpen && !chatExpanded && (
+          {chatOpen && (
             <AiWorkspaceResizeHandle
               side={chatSide}
               width={chatWidth}
@@ -160,7 +142,7 @@ export function AiWorkspace({
           <section
             aria-label="アプリ画面"
             tabIndex={0}
-            className={`min-w-0 flex-1 overflow-auto ${chatOpen ? appClass : ""} ${chatExpanded ? appBorder : ""}`}
+            className={`min-w-0 flex-1 overflow-auto ${chatOpen ? "hidden lg:block" : ""}`}
           >
             {children}
           </section>

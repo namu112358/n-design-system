@@ -141,8 +141,6 @@ export function ChatFormExample() {
       inputNote="見本なので、返答は決まった文です。「小間の数を 3 にして」のようにも書けます。"
       // 狭い画面では、アプリ画面が出たときに、聞いている項目を見せる
       onChatOpenChange={(open) => !open && form.revealAsking()}
-      // 幅が変わると欄の並びも変わるので、聞いている項目を見せ直す
-      onChatExpandedChange={form.revealAsking}
     >
       <ApplicationForm form={form} />
     </AiWorkspace>

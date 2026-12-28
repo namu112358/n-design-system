@@ -9,8 +9,8 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@n-design-system/ui";
-import { ArrowUpIcon, Maximize2Icon, Minimize2Icon, PanelLeftIcon, PanelRightIcon } from "lucide-react";
-import { createContext, use, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUpIcon, PanelLeftIcon, PanelRightIcon } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export type AiChatMessage = {
   id: string;
@@ -20,31 +20,6 @@ export type AiChatMessage = {
   /** AI が示す返答の候補。最後のメッセージのものだけをボタンで出し、押すとその文を送る */
   choices?: string[];
 };
-
-type ChatExpand = { expanded: boolean; onToggle: () => void };
-
-const ChatExpandContext = createContext<ChatExpand | null>(null);
-
-/** チャット欄を広げるボタン。会話の中に表などの大きな部品を出すときに、そのそばにも置ける。狭い画面では出ない */
-export function AiWorkspaceExpandButton({ iconOnly = false }: { iconOnly?: boolean }) {
-  const expand = use(ChatExpandContext);
-  if (!expand) return null;
-  const label = expand.expanded ? "元の幅に戻す" : "チャットを広げる";
-  const Icon = expand.expanded ? Minimize2Icon : Maximize2Icon;
-  return (
-    <Button
-      variant="ghost"
-      size={iconOnly ? "icon-sm" : "sm"}
-      className="hidden lg:inline-flex"
-      aria-label={iconOnly ? label : undefined}
-      title={iconOnly ? label : undefined}
-      onClick={expand.onToggle}
-    >
-      <Icon />
-      {!iconOnly && label}
-    </Button>
-  );
-}
 
 type AiWorkspaceChatProps = {
   open: boolean;
@@ -57,8 +32,6 @@ type AiWorkspaceChatProps = {
   inputNote?: string;
   side: "left" | "right";
   onToggleSide: () => void;
-  expanded: boolean;
-  onToggleExpanded: () => void;
   className?: string;
 };
 
@@ -73,8 +46,6 @@ export function AiWorkspaceChat({
   inputNote,
   side,
   onToggleSide,
-  expanded,
-  onToggleExpanded,
   className = "",
 }: AiWorkspaceChatProps) {
   const sideLabel = side === "left" ? "チャットを右に移す" : "チャットを左に移す";
@@ -83,61 +54,58 @@ export function AiWorkspaceChat({
   const choices = (canReply && messages.at(-1)?.choices) || [];
 
   return (
-    <ChatExpandContext value={{ expanded, onToggle: onToggleExpanded }}>
-      <section aria-label="AI チャット" className={`min-w-0 flex-col ${open ? "flex" : "hidden"} ${className}`}>
-        <div className="flex h-11 shrink-0 items-center gap-2 px-4">
-          <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h2>
-          <AiWorkspaceExpandButton iconOnly />
-          {/* 狭い画面では 1 列になり、左右の区別がない */}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="hidden lg:inline-flex"
-            aria-label={sideLabel}
-            title={sideLabel}
-            onClick={onToggleSide}
-          >
-            <SideIcon />
-          </Button>
-        </div>
-        <ChatLog open={open} expanded={expanded} messages={messages} isResponding={isResponding} prompt={prompt} />
-        {choices.length > 0 && (
-          <ul aria-label="返答の候補" className="flex shrink-0 flex-wrap gap-2 px-3 pt-2">
-            {choices.map((choice) => (
-              <li key={choice} className="max-w-full">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-auto max-w-full py-1 text-left wrap-anywhere whitespace-normal"
-                  onClick={() => onSend(choice)}
-                >
-                  {choice}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {unavailableReason && (
-          <p role="alert" className="text-destructive shrink-0 px-4 pt-2 text-sm">
-            {unavailableReason}
-          </p>
-        )}
-        <ChatComposer canReply={canReply} onSend={onSend} note={inputNote} />
-      </section>
-    </ChatExpandContext>
+    <section aria-label="AI チャット" className={`min-w-0 flex-col ${open ? "flex" : "hidden"} ${className}`}>
+      <div className="flex h-11 shrink-0 items-center gap-2 px-4">
+        <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h2>
+        {/* 狭い画面では 1 列になり、左右の区別がない */}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="hidden lg:inline-flex"
+          aria-label={sideLabel}
+          title={sideLabel}
+          onClick={onToggleSide}
+        >
+          <SideIcon />
+        </Button>
+      </div>
+      <ChatLog open={open} messages={messages} isResponding={isResponding} prompt={prompt} />
+      {choices.length > 0 && (
+        <ul aria-label="返答の候補" className="flex shrink-0 flex-wrap gap-2 px-3 pt-2">
+          {choices.map((choice) => (
+            <li key={choice} className="max-w-full">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-auto max-w-full py-1 text-left wrap-anywhere whitespace-normal"
+                onClick={() => onSend(choice)}
+              >
+                {choice}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {unavailableReason && (
+        <p role="alert" className="text-destructive shrink-0 px-4 pt-2 text-sm">
+          {unavailableReason}
+        </p>
+      )}
+      <ChatComposer canReply={canReply} onSend={onSend} note={inputNote} />
+    </section>
   );
 }
 
-type ChatLogProps = Pick<AiWorkspaceChatProps, "open" | "expanded" | "messages" | "isResponding" | "prompt">;
+type ChatLogProps = Pick<AiWorkspaceChatProps, "open" | "messages" | "isResponding" | "prompt">;
 
-function ChatLog({ open, expanded, messages, isResponding, prompt }: ChatLogProps) {
+function ChatLog({ open, messages, isResponding, prompt }: ChatLogProps) {
   const logRef = useRef<HTMLDivElement>(null);
 
-  // 閉じている間はスクロールできないので、開いたときにも末尾へ移す。幅が変わると高さも変わるので、そのときも移す
+  // 閉じている間はスクロールできないので、開いたときにも末尾へ移す
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-  }, [open, expanded, messages, isResponding]);
+  }, [open, messages, isResponding]);
 
   return (
     <div

@@ -67,10 +67,10 @@ npx shadcn add namu112358/n-design-system/empty-state#0.12.0
 | テンプレート | 内容 |
 | --- | --- |
 | `empty-state` | データがまだないときの画面 |
-| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替え、開閉、幅の変更、ボタン 1 つでの拡大ができる。会話の中に大きな部品を出すときは、`AiWorkspaceExpandButton` をそばに置ける |
+| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替え、開閉、幅の変更ができる |
 | `app-shell` | サイドバーのメニューとヘッダーを付けた管理画面の枠。中に `form-page`、`settings-page`、`list-page` を置ける |
 | `form-page` | 項目の多い入力画面。節の一覧と入力の進み具合を出し、未入力の項目だけに絞り込める。途中でも保存できる |
-| `chat-form` | AI チャットと入力画面の連動。チャットの答えが入力画面の欄に入り、入力画面で入れた項目はチャットに伝わって質問を飛ばす。`ai-workspace` と `form-page` のファイルも一緒に入る |
+| `chat-form` | AI チャットと入力画面の連動。チャットの答えが入力画面の欄に入り、入力画面で入れた項目はチャットに伝わって質問を飛ばす。チャットの幅に収まらない表は、ポップアップで大きく開ける。`ai-workspace` と `form-page` のファイルも一緒に入る |
 | `settings-page` | 節ごとに入力欄と保存ボタンを並べた設定画面。変更できない人には、項目名と値だけを見せられる |
 | `list-page` | 見出し、追加ボタン、表を並べた一覧画面。読み込み中、0 件、読み込みの失敗の表示と、削除の前の確認が付く。項目の多い台帳には、検索、絞り込み、並べ替え、行を開いて見る詳細が付いた `ListPageRecords` を中に置く(手本は `ListPageRecordsExample`)。幅が狭いと、1 行が 1 枚のカードになる |
 | `next-steps` | ホームに置く案内。使い始めの準備(済みの数が出て、終わったら閉じる)と、使っている間の「次にやること」の両方に使える |
@@ -96,7 +96,7 @@ const form = useChatForm({
 
 ### コンポーネントを増やすとき
 
-いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu、Field、Input、NumberInput、Textarea、NativeSelect、Checkbox、RadioGroup、Progress、Notice、Table、Badge、ConfirmDialog、Accordion、Tabs と、ToggleGroup だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Tooltip や Sheet などは、上の部品が内部で使うだけなので公開していません。
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu、Field、Input、NumberInput、Textarea、NativeSelect、Checkbox、RadioGroup、Progress、Notice、Table、Badge、Dialog、ConfirmDialog、Accordion、Tabs と、ToggleGroup だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Tooltip や Sheet などは、上の部品が内部で使うだけなので公開していません。
 
 ## テーマ
 

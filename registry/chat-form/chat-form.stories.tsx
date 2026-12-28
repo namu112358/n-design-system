@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../.storybook/preview";
 import { ChatFormExample } from "./chat-form-example";
@@ -166,21 +166,54 @@ export const PartialTable = meta.story({
   },
 });
 
-/** 表が収まらないときは、チャット欄を広げて入れる */
-export const ExpandForTable = meta.story({
+const openPopup = async (canvas: Canvas) => {
+  const { prompt } = parts(canvas);
+  while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+  await userEvent.click(prompt.getByRole("button", { name: "大きく開く" }));
+  return within(await screen.findByRole("dialog", { name: "会場に来る人数を、日ごとに教えてください。" }));
+};
+
+/** チャットの幅に収まらない表は、ポップアップで大きく開く */
+export const Popup = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvas }) => {
     const { app, prompt } = parts(canvas);
-    await expect(prompt.queryByRole("button", { name: "チャットを広げる" })).toBeNull();
-    while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
-    const box = prompt.getByRole("table").parentElement!;
-    await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
-
-    await userEvent.click(prompt.getByRole("button", { name: "チャットを広げる" }));
+    const popup = await openPopup(canvas);
+    const box = popup.getByRole("table").parentElement!;
     await expect(box.scrollWidth).toBe(box.clientWidth);
-    await userEvent.type(prompt.getByRole("textbox", { name: "3 日目 設営" }), "5");
-    await expect(app.getByRole("textbox", { name: "3 日目 設営" })).toHaveValue("5");
-    await expect(app.getByRole("table")).toBeVisible();
+    await userEvent.type(popup.getByRole("textbox", { name: "1 日目 説明" }), "4");
+    // 重ねた画面の後ろは読み上げの対象から外れるので、hidden も含めて探す
+    for (const place of [app, prompt]) {
+      await expect(place.getByRole("textbox", { name: "1 日目 説明", hidden: true })).toHaveValue("4");
+    }
+  },
+});
+
+/** 途中で閉じても値は残る。すべて入れて「次へ」を押すと、閉じて次へ進む */
+export const AnswerInPopup = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    const { app, log, prompt } = parts(canvas);
+    let popup = await openPopup(canvas);
+    await userEvent.click(popup.getByRole("button", { name: "次へ" }));
+    await expect(popup.getAllByText("まだ入っていません。")).toHaveLength(9);
+    await waitFor(() => expect(popup.getByRole("textbox", { name: "1 日目 説明" })).toHaveFocus());
+    await userEvent.keyboard("1");
+    await userEvent.click(popup.getByRole("button", { name: "閉じる" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(prompt.getByRole("textbox", { name: "1 日目 説明" })).toHaveValue("1");
+    await expect(prompt.getByRole("button", { name: "大きく開く" })).toHaveFocus();
+
+    popup = await openPopup(canvas);
+    for (const input of popup.getAllByRole("textbox")) {
+      await userEvent.clear(input);
+      await userEvent.type(input, "2");
+    }
+    await userEvent.click(popup.getByRole("button", { name: "次へ" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(app.getByRole("textbox", { name: "3 日目 設営" })).toHaveValue("2");
+    await expect(log).toHaveTextContent("質問は以上です。");
+    await expect(askingLabel(canvasElement)).toBeUndefined();
+    await waitFor(() => expect(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" })).toHaveFocus());
   },
 });
 

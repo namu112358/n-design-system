@@ -144,14 +144,16 @@ function push(state: State, message: Omit<Message, "id">): State {
   return { ...state, nextId: state.nextId + 1, log: [...state.log, { ...message, id: String(state.nextId) }] };
 }
 
+const questionOf = ({ questions }: Pick<Rules, "questions">, field: FieldDef) =>
+  questions?.[field.id]?.text ?? `${field.label}を教えてください。`;
+
 /** 次に聞く項目が変わっていれば、質問を足す */
 function ask(rules: Rules, state: State): State {
   const field = findAsking(rules, state);
   const asked = state.log.findLast((message) => message.asks)?.asks;
   if (asked === (field?.id ?? END)) return state;
   if (field) {
-    const text = rules.questions?.[field.id]?.text ?? `${field.label}を教えてください。`;
-    return push(state, { role: "assistant", text, asks: field.id });
+    return push(state, { role: "assistant", text: questionOf(rules, field), asks: field.id });
   }
   const left = rules.fields.filter((item) => isVisible(item, state.values) && hasEmpty(item, state.values));
   const note = left.length > 0 ? `後に回した ${left.length} 項目は、アプリ画面でいつでも入れられます。` : "";
@@ -448,6 +450,8 @@ export function useChatForm(options: ChatFormOptions) {
     isResponding,
     /** いま聞いている項目 */
     asking,
+    /** いま聞いている文 */
+    question: asking ? questionOf(options, asking) : "",
     errors: state.errors,
     canUndo: state.history.length > 0,
     send,

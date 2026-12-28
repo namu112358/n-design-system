@@ -1,9 +1,9 @@
 "use client";
 
-import { Badge, Button } from "@n-design-system/ui";
-import { useEffect, useId, useRef } from "react";
+import { Badge, Button, Dialog } from "@n-design-system/ui";
+import { Maximize2Icon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { AiWorkspaceExpandButton } from "@/components/ai-workspace-chat";
 import { FormPageField, keysOf, type FieldDef } from "@/components/form-page-field";
 
 import type { ChatForm } from "./use-chat-form";
@@ -72,20 +72,31 @@ type ChatFormPromptProps = {
   sectionTitle?: string;
 };
 
+/** 間違いがある欄か、最初の欄に、フォーカスを移す */
+function focusField(container: HTMLElement | null) {
+  const inputs = "input:not([aria-hidden=true]), select, textarea, [role=radio], [role=checkbox]";
+  const target =
+    container?.querySelector<HTMLElement>("[aria-invalid=true]") ??
+    container?.querySelector<HTMLElement>(inputs) ??
+    container?.querySelector("button");
+  target?.focus({ preventScroll: true });
+}
+
 /** チャットの中に出す、いま聞いている項目の欄。アプリ画面と同じ部品で、入れた値はすぐ両方に出る */
 export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
   const { asking, canUndo } = form;
   const ref = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const movesFocus = useRef(false);
-  const formId = useId();
+  const [popup, setPopup] = useState<{ field: FieldDef; question: string; open: boolean } | null>(null);
+  // 答えて次の質問へ進んだら閉じる。閉じる動きの間は中身を残す
+  const isPopupOpen = !!popup?.open && popup.field.id === asking?.id;
 
   // ここで答えると欄が入れ替わるので、次の欄にフォーカスを移す。間違いがあれば、その欄に移す
   useEffect(() => {
     if (!movesFocus.current) return;
     movesFocus.current = false;
-    const inputs = "input:not([aria-hidden=true]), select, textarea, [role=radio], [role=checkbox]";
-    const target = ref.current?.querySelector<HTMLElement>("[aria-invalid=true]") ?? ref.current?.querySelector<HTMLElement>(inputs);
-    (target ?? ref.current?.querySelector("button"))?.focus({ preventScroll: true });
+    focusField(isPopupOpen ? popupRef.current : ref.current);
   });
 
   const act = (action: () => void) => () => {
@@ -100,38 +111,76 @@ export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
         <p className="text-muted-foreground text-xs">アプリ画面の「{sectionTitle}」に入ります</p>
       )}
       {asking && (
-        <form
-          key={asking.id}
-          id={formId}
-          noValidate
-          className="@container"
-          onSubmit={(event) => {
-            event.preventDefault();
-            act(form.answer)();
-          }}
-        >
-          <SharedField form={form} field={asking} onChange={form.editInChat} />
-        </form>
-      )}
-      <div className="flex flex-wrap items-center gap-1">
-        {asking && (
-          <Button type="submit" form={formId} size="sm" variant="outline">
+        <AnswerForm key={asking.id} form={form} field={asking} onAnswer={act(form.answer)}>
+          <Button type="submit" size="sm" variant="outline">
             次へ
           </Button>
-        )}
-        {asking && (
           <Button variant="ghost" size="sm" onClick={act(form.skip)}>
             あとで
           </Button>
+          {/* 列の多い表は、チャット欄の幅に収まらない。スマートフォンでは、開いても幅が変わらない */}
+          {asking.type === "grid" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden sm:inline-flex"
+              aria-haspopup="dialog"
+              onClick={() => setPopup({ field: asking, question: form.question, open: true })}
+            >
+              <Maximize2Icon />
+              大きく開く
+            </Button>
+          )}
+        </AnswerForm>
+      )}
+      {canUndo && (
+        <Button variant="ghost" size="sm" className="self-start" onClick={act(form.undo)}>
+          ひとつ前の答えを取り消す
+        </Button>
+      )}
+      <Dialog
+        open={isPopupOpen}
+        onOpenChange={(open) => setPopup(popup && { ...popup, open })}
+        title={popup?.question ?? ""}
+        className="max-w-4xl"
+        // 答えて閉じたときは、開いたボタンがもう無いので、次の欄へ移す
+        finalFocus={() => {
+          if (asking?.id === popup?.field.id) return true;
+          focusField(ref.current);
+          return false;
+        }}
+      >
+        {popup && (
+          <div ref={popupRef}>
+            <AnswerForm form={form} field={popup.field} onAnswer={act(form.answer)}>
+              <Button type="submit">次へ</Button>
+              <Button variant="ghost" onClick={act(form.skip)}>
+                あとで
+              </Button>
+            </AnswerForm>
+          </div>
         )}
-        {/* 列の多い表は、チャット欄の幅に収まらない */}
-        {asking?.type === "grid" && <AiWorkspaceExpandButton />}
-        {canUndo && (
-          <Button variant="ghost" size="sm" onClick={act(form.undo)}>
-            ひとつ前の答えを取り消す
-          </Button>
-        )}
-      </div>
+      </Dialog>
     </div>
+  );
+}
+
+type AnswerFormProps = ChatFormFieldProps & { onAnswer: () => void; children: ReactNode };
+
+function AnswerForm({ form, field, onAnswer, children }: AnswerFormProps) {
+  return (
+    <form
+      noValidate
+      className="@container flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        // ポップアップは、会話の中の要素として扱われる
+        event.stopPropagation();
+        onAnswer();
+      }}
+    >
+      <SharedField form={form} field={field} onChange={form.editInChat} />
+      <div className="flex flex-wrap items-center gap-1">{children}</div>
+    </form>
   );
 }
