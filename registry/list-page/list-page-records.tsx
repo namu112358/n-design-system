@@ -264,8 +264,9 @@ function RecordTable<Row>({
             key={id}
             name={name.cell(row)}
             cells={columns.map((column) => ({ ...column, content: column.cell(row) }))}
-            detail={openIds.has(id) && renderDetail?.(row)}
-            onToggle={renderDetail && (() => toggleOpen(id))}
+            isOpen={openIds.has(id)}
+            renderDetail={renderDetail && (() => renderDetail(row))}
+            onToggle={() => toggleOpen(id)}
           />
         );
       })}
@@ -309,14 +310,14 @@ function ColumnHead({ column: { label, sortValue, isNumeric }, sort, onSort }: C
 type RecordRowProps = {
   name: string;
   cells: { key: string; label: string; isNumeric?: boolean; content: ReactNode }[];
-  detail: ReactNode;
-  onToggle?: () => void;
+  isOpen: boolean;
+  renderDetail?: () => ReactNode;
+  onToggle: () => void;
 };
 
 /** 行と詳細を 1 つの tbody にまとめ、カードのときは tbody がカードの枠になる */
-function RecordRow({ name, cells, detail, onToggle }: RecordRowProps) {
+function RecordRow({ name, cells, isOpen, renderDetail, onToggle }: RecordRowProps) {
   const detailId = useId();
-  const isOpen = Boolean(detail);
 
   return (
     <TableBody
@@ -328,7 +329,7 @@ function RecordRow({ name, cells, detail, onToggle }: RecordRowProps) {
           role="rowheader"
           className="block font-medium wrap-anywhere whitespace-normal @2xl:table-cell @2xl:min-w-40"
         >
-          {onToggle ? (
+          {renderDetail ? (
             <button
               type="button"
               aria-expanded={isOpen}
@@ -370,7 +371,7 @@ function RecordRow({ name, cells, detail, onToggle }: RecordRowProps) {
             colSpan={cells.length + 1}
             className="block border-t p-4 whitespace-normal @2xl:table-cell @2xl:border-t-0 @2xl:pl-8"
           >
-            {detail}
+            {renderDetail?.()}
           </TableCell>
         </TableRow>
       )}
