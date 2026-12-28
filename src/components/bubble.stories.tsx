@@ -1,0 +1,315 @@
+import preview from "../../.storybook/preview.js";
+import { CheckIcon, InfoIcon, ThumbsUpIcon } from "lucide-react";
+import type * as React from "react";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from "./bubble.js";
+import { Button } from "./button.js";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./tooltip.js";
+
+/**
+ * Displays conversational content in a framed or unframed message bubble.
+ */
+const meta = preview.meta({
+  title: "Components/Bubble",
+  component: Bubble,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "centered",
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: [
+        "default",
+        "secondary",
+        "muted",
+        "tinted",
+        "outline",
+        "ghost",
+        "destructive",
+      ],
+    },
+    align: {
+      control: "select",
+      options: ["start", "end"],
+    },
+  },
+  args: {
+    variant: "default",
+    align: "start",
+  },
+  decorators: (Story) => (
+    <div className="w-full min-w-sm max-w-md">
+      <Story />
+    </div>
+  ),
+});
+
+export default meta;
+
+function BubbleExample({
+  children,
+  ...props
+}: React.ComponentProps<typeof Bubble>) {
+  return (
+    <Bubble {...props}>
+      <BubbleContent>{children}</BubbleContent>
+    </Bubble>
+  );
+}
+
+/**
+ * The default bubble is a strong primary surface for current-user messages.
+ */
+export const Default = meta.story({
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: (args) => (
+    <BubbleExample {...args}>
+      I checked the registry output and removed the stale route.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the secondary variant for standard conversation content.
+ */
+export const Secondary = meta.story({
+  args: {
+    variant: "secondary",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      The component JSON now lives under the UI registry.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the muted variant for quiet supporting content.
+ */
+export const Muted = meta.story({
+  args: {
+    variant: "muted",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      This note has lower emphasis than the main reply.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the tinted variant for a softer primary treatment.
+ */
+export const Tinted = meta.story({
+  args: {
+    variant: "tinted",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      I can preserve the chat tone without using the full primary color.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the outline variant for secondary rich content.
+ */
+export const Outline = meta.story({
+  args: {
+    variant: "outline",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      Here is the command output you asked me to review.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the destructive variant for failed actions or error messages.
+ */
+export const Destructive = meta.story({
+  args: {
+    variant: "destructive",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      Failed to send. Check your connection and try again.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Use the ghost variant for assistant text or markdown-like content.
+ */
+export const Ghost = meta.story({
+  args: {
+    variant: "ghost",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>
+      Ghost bubbles work well when assistant messages should read like regular
+      text instead of framed chat surfaces.
+    </BubbleExample>
+  ),
+});
+
+/**
+ * Align a bubble to the end for current-user messages.
+ */
+export const AlignedEnd = meta.story({
+  args: {
+    align: "end",
+  },
+  render: (args) => (
+    <BubbleExample {...args}>Sure. Hit me with your best demo.</BubbleExample>
+  ),
+});
+
+/**
+ * Group consecutive bubbles from the same sender.
+ */
+export const Group = meta.story({
+  render: () => (
+    <BubbleGroup>
+      <Bubble variant="secondary">
+        <BubbleContent>Can you tell me what changed?</BubbleContent>
+      </Bubble>
+      <Bubble variant="secondary">
+        <BubbleContent>The registry entries now match the files.</BubbleContent>
+      </Bubble>
+    </BubbleGroup>
+  ),
+});
+
+/**
+ * Render bubble content as a button for quick replies.
+ */
+export const ButtonBubble = meta.story({
+  args: {
+    variant: "muted",
+  },
+  render: (args) => (
+    <Bubble {...args}>
+      <BubbleContent render={<button type="button" />}>
+        I forgot my password
+      </BubbleContent>
+    </Bubble>
+  ),
+});
+
+/**
+ * Use reactions for emoji counts or compact quick actions.
+ */
+export const Reactions = meta.story({
+  args: {
+    variant: "secondary",
+  },
+  render: (args) => (
+    <Bubble {...args} className="mb-4">
+      <BubbleContent>
+        Tests passed on the first try. Looking good.
+      </BubbleContent>
+      <BubbleReactions role="img" aria-label="Reactions: thumbs up and party">
+        <span>👍</span>
+        <span>🎉</span>
+      </BubbleReactions>
+    </Bubble>
+  ),
+});
+
+/**
+ * Pair a bubble with Tooltip to reveal metadata on hover or focus.
+ */
+export const TooltipBubble = meta.story({
+  args: {
+    variant: "secondary",
+  },
+  render: (args) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={<div />}>
+          <Bubble {...args}>
+            <BubbleContent>Yes, removed it from the registry.</BubbleContent>
+          </Bubble>
+        </TooltipTrigger>
+        <TooltipContent>Read yesterday</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  ),
+});
+
+/**
+ * Verify quick-reply bubbles expose a clickable button.
+ */
+export const ButtonInteraction = meta.story({
+  tags: ["!dev", "!autodocs", "!manifest"],
+  args: {
+    variant: "muted",
+  },
+  render: (args) => (
+    <Bubble {...args}>
+      <BubbleContent render={<button type="button" />}>
+        I need help with my subscription
+      </BubbleContent>
+    </Bubble>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: /subscription/i });
+
+    await userEvent.click(button);
+    expect(button).toHaveFocus();
+  },
+});
+
+/**
+ * Verify interactive reaction buttons have accessible labels.
+ */
+export const AccessibleReactions = meta.story({
+  tags: ["!dev", "!autodocs", "!manifest"],
+  args: {
+    variant: "secondary",
+  },
+  render: (args) => (
+    <Bubble {...args} className="mb-4">
+      <BubbleContent>Can I run the formatter?</BubbleContent>
+      <BubbleReactions>
+        <Button aria-label="Approve" size="icon-xs" variant="secondary">
+          <CheckIcon />
+        </Button>
+        <Button aria-label="Thumbs up" size="icon-xs" variant="secondary">
+          <ThumbsUpIcon />
+        </Button>
+        <Button
+          aria-label="More information"
+          size="icon-xs"
+          variant="secondary"
+        >
+          <InfoIcon />
+        </Button>
+      </BubbleReactions>
+    </Bubble>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      canvas.getByRole("button", { name: /approve/i }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole("button", { name: /thumbs up/i }),
+    ).toBeInTheDocument();
+  },
+});

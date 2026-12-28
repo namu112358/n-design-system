@@ -34,9 +34,13 @@ import { Button } from "@n-design-system/ui";
 npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 ```
 
+### コンポーネントを増やすとき
+
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。
+
 ## テーマ
 
-アプリ側の CSS で変数の値だけを上書きします。ダークテーマは、祖先の要素に `dark` クラスを付けると有効になります。`:root` で上書きした変数は、`.dark` でも指定してください。
+アプリ側の CSS で変数の値だけを上書きします。ダークテーマは、`html` に `dark` クラスを付けると有効になります。メニューなどは `body` の直下に表示されるので、内側の要素に付けると、そこだけライトテーマのままになります。`:root` で上書きした変数は、`.dark` でも指定してください。
 
 ```css
 :root { --primary: oklch(0.43 0.11 155); }
@@ -70,7 +74,7 @@ npm の trusted publishing は、パッケージができてからでないと�
 3. npm のパッケージ設定で、trusted publisher にこのリポジトリの `release.yml` を登録し、`npm publish` を許可する
 4. `NPM_STAGE_TOKEN` を削除する。以後はトークンなしで自動公開される
 
-Storybook の公開と VRT は Chromatic で行います。シークレット `CHROMATIC_PROJECT_TOKEN` が必要です。
+Storybook の公開と VRT は Chromatic で行います。無料枠は月 5,000 枚なので、撮影は既定で無効にし、残したい Story だけ `parameters: { chromatic: { disableSnapshot: false } }` で有効にします。シークレット `CHROMATIC_PROJECT_TOKEN` が必要です。
 
 ## ライセンス
 

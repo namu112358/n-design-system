@@ -6,6 +6,7 @@ import { Button } from "./button.js";
 const meta = {
   title: "Components/Button",
   component: Button,
+  parameters: { chromatic: { disableSnapshot: false } },
   args: { children: "保存する", onClick: fn() },
   argTypes: {
     variant: {
