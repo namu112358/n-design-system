@@ -78,7 +78,6 @@ export function ListPageRecords<Row>({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [sort, setSort] = useState(defaultSort);
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
 
   const sortable = [name, ...columns].filter(({ sortValue }) => sortValue);
   const filtered = rows.filter(
@@ -91,16 +90,6 @@ export function ListPageRecords<Row>({
   function clearConditions() {
     setQuery("");
     setSelected({});
-  }
-
-  function toggleSort(key: string) {
-    setSort({ key, descending: sort?.key === key && !sort.descending });
-  }
-
-  function toggleOpen(id: string) {
-    const next = new Set(openIds);
-    if (!next.delete(id)) next.add(id);
-    setOpenIds(next);
   }
 
   return (
@@ -130,22 +119,7 @@ export function ListPageRecords<Row>({
         ))}
         {/* カードのときは列の見出しがないので、並べ替えをここで選ぶ */}
         {sortable.length > 0 && (
-          <NativeSelect
-            className="@2xl:hidden"
-            aria-label="並べ替え"
-            value={sort ? sortToValue(sort) : ""}
-            onChange={(event) => setSort(valueToSort(event.target.value))}
-          >
-            {!defaultSort && <option value="">並べ替えなし</option>}
-            {sortable.flatMap(({ key, label }) => [
-              <option key={`${key}-asc`} value={sortToValue({ key, descending: false })}>
-                {label}(昇順)
-              </option>,
-              <option key={`${key}-desc`} value={sortToValue({ key, descending: true })}>
-                {label}(降順)
-              </option>,
-            ])}
-          </NativeSelect>
+          <SortSelect columns={sortable} sort={sort} isOptional={!defaultSort} onChange={setSort} />
         )}
         <p role="status" className="text-muted-foreground ml-auto text-sm tabular-nums">
           {visible.length === rows.length ? `${rows.length} 件` : `${rows.length} 件中 ${visible.length} 件`}
@@ -160,33 +134,16 @@ export function ListPageRecords<Row>({
           </Button>
         </div>
       ) : (
-        // display を変えると表として読み上げられなくなるので、role を明示する
-        <Table role="table" aria-label={label} className="block @2xl:table">
-          <TableHeader role="rowgroup" className="hidden @2xl:table-header-group">
-            <TableRow role="row">
-              {[name, ...columns].map((column) => (
-                <ColumnHead
-                  key={column.key}
-                  column={column}
-                  sort={sort?.key === column.key ? sort : undefined}
-                  onSort={() => toggleSort(column.key)}
-                />
-              ))}
-            </TableRow>
-          </TableHeader>
-          {visible.map((row) => {
-            const id = getRowId(row);
-            return (
-              <RecordRow
-                key={id}
-                name={name.cell(row)}
-                cells={columns.map((column) => ({ ...column, content: column.cell(row) }))}
-                detail={openIds.has(id) && renderDetail?.(row)}
-                onToggle={renderDetail && (() => toggleOpen(id))}
-              />
-            );
-          })}
-        </Table>
+        <RecordTable
+          label={label}
+          rows={visible}
+          getRowId={getRowId}
+          name={name}
+          columns={columns}
+          renderDetail={renderDetail}
+          sort={sort}
+          onSortChange={setSort}
+        />
       )}
     </div>
   );
@@ -230,6 +187,94 @@ function FilterControl<Row>({ filter, value, onChange }: FilterControlProps<Row>
   );
 }
 
+type SortSelectProps = {
+  columns: { key: string; label: string }[];
+  sort?: Sort;
+  isOptional: boolean;
+  onChange: (sort?: Sort) => void;
+};
+
+function SortSelect({ columns, sort, isOptional, onChange }: SortSelectProps) {
+  return (
+    <NativeSelect
+      className="@2xl:hidden"
+      aria-label="並べ替え"
+      value={sort ? sortToValue(sort) : ""}
+      onChange={(event) => onChange(valueToSort(event.target.value))}
+    >
+      {isOptional && <option value="">並べ替えなし</option>}
+      {columns.flatMap(({ key, label }) => [
+        <option key={`${key}-asc`} value={sortToValue({ key, descending: false })}>
+          {label}(昇順)
+        </option>,
+        <option key={`${key}-desc`} value={sortToValue({ key, descending: true })}>
+          {label}(降順)
+        </option>,
+      ])}
+    </NativeSelect>
+  );
+}
+
+type RecordTableProps<Row> = Pick<
+  ListPageRecordsProps<Row>,
+  "label" | "rows" | "getRowId" | "name" | "columns" | "renderDetail"
+> & { sort?: Sort; onSortChange: (sort: Sort) => void };
+
+function RecordTable<Row>({
+  label,
+  rows,
+  getRowId,
+  name,
+  columns,
+  renderDetail,
+  sort,
+  onSortChange,
+}: RecordTableProps<Row>) {
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+
+  function toggleSort(key: string) {
+    onSortChange({ key, descending: sort?.key === key && !sort.descending });
+  }
+
+  function toggleOpen(id: string) {
+    const next = new Set(openIds);
+    if (!next.delete(id)) next.add(id);
+    setOpenIds(next);
+  }
+
+  return (
+    // display を変えると表として読み上げられなくなるので、role を明示する
+    <Table role="table" aria-label={label} className="block @2xl:table">
+      <TableHeader role="rowgroup" className="hidden @2xl:table-header-group">
+        <TableRow role="row">
+          {[name, ...columns].map((column) => (
+            <ColumnHead
+              key={column.key}
+              column={column}
+              sort={sort?.key === column.key ? sort : undefined}
+              onSort={() => toggleSort(column.key)}
+            />
+          ))}
+        </TableRow>
+      </TableHeader>
+      {rows.map((row) => {
+        const id = getRowId(row);
+        return (
+          <RecordRow
+            key={id}
+            name={name.cell(row)}
+            cells={columns.map((column) => ({ ...column, content: column.cell(row) }))}
+            detail={openIds.has(id) && renderDetail?.(row)}
+            onToggle={renderDetail && (() => toggleOpen(id))}
+          />
+        );
+      })}
+    </Table>
+  );
+}
+
+const sortIcons = { ascending: ArrowUpIcon, descending: ArrowDownIcon };
+
 type ColumnHeadProps = {
   column: { label: string; sortValue?: unknown; isNumeric?: boolean };
   sort?: Sort;
@@ -245,11 +290,12 @@ function ColumnHead({ column: { label, sortValue, isNumeric }, sort, onSort }: C
       </TableHead>
     );
   }
-  const Icon = !sort ? ArrowUpDownIcon : sort.descending ? ArrowDownIcon : ArrowUpIcon;
+  const direction = sort && (sort.descending ? "descending" : "ascending");
+  const Icon = direction ? sortIcons[direction] : ArrowUpDownIcon;
   return (
     <TableHead
       role="columnheader"
-      aria-sort={!sort ? undefined : sort.descending ? "descending" : "ascending"}
+      aria-sort={direction}
       className={cn(align)}
     >
       <Button variant="ghost" size="sm" className={cn("text-sm", isNumeric ? "-mr-2.5" : "-ml-2.5")} onClick={onSort}>
