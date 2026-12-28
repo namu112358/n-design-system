@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/namu112358/n-design-system/compare/0.12.0...0.13.0) (2026-12-28)
+
+
+### Features
+
+* チャットの幅に収まらない表を、ポップアップで大きく開けるようにする ([#38](https://github.com/namu112358/n-design-system/issues/38)) ([95a0940](https://github.com/namu112358/n-design-system/commit/95a09405f59d4b83f523aafb85d2409f44ffbaf2))
+
 ## [0.12.0](https://github.com/namu112358/n-design-system/compare/0.11.0...0.12.0) (2026-12-28)
 
 
