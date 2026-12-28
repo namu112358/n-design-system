@@ -30,9 +30,13 @@ import { Button } from "@n-design-system/ui";
 
 テンプレートは、必ずタグを付けて取り込みます。
 
+<!-- x-release-please-start-version -->
 ```sh
-npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
+npx shadcn add namu112358/n-design-system/empty-state#0.3.1
 ```
+<!-- x-release-please-end -->
+
+`0.3.0` 以前のタグには `v` が付きます(例: `v0.3.0`)。
 
 | テンプレート | 内容 |
 | --- | --- |
