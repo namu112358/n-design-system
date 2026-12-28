@@ -24,7 +24,7 @@
       "title": "AI Workspace",
       "description": "サイドバー、ヘッダー、AI チャット欄、アプリ画面を並べた SaaS の画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.3.0",
+        "@n-design-system/ui@0.3.1",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -38,6 +38,10 @@
         },
         {
           "path": "registry/ai-workspace/ai-workspace-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/ai-workspace/ai-workspace-resize-handle.tsx",
           "type": "registry:component"
         },
         {

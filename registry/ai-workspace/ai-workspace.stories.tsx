@@ -40,6 +40,44 @@ export const SwitchChatSide = meta.story({
   },
 });
 
+export const ResizeChat = meta.story({
+  play: async ({ canvas }) => {
+    const chat = canvas.getByRole("region", { name: "AI チャット" });
+    const app = canvas.getByRole("region", { name: "アプリ画面" });
+    const handle = canvas.getByRole("separator", { name: "チャット欄の幅" });
+    const width = () => Math.round(chat.getBoundingClientRect().width);
+    const drag = async (distance: number) => {
+      const x = left(handle);
+      await userEvent.pointer([
+        { keys: "[MouseLeft>]", target: handle, coords: { clientX: x, clientY: 200 } },
+        { target: handle, coords: { clientX: x + distance, clientY: 200 } },
+        { keys: "[/MouseLeft]", target: handle, coords: { clientX: x + distance, clientY: 200 } },
+      ]);
+    };
+
+    await expect(width()).toBe(384);
+    await drag(60);
+    await expect(width()).toBe(444);
+
+    // 右に置いたときは、左へ動かすと広がる
+    await userEvent.click(canvas.getByRole("button", { name: "チャットを右に移す" }));
+    await expect(width()).toBe(444);
+    await drag(60);
+    await expect(width()).toBe(384);
+    handle.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(width()).toBe(400);
+
+    // どちらかがつぶれるまでは動かせない
+    await userEvent.keyboard("{Home}");
+    await expect(width()).toBe(288);
+    await userEvent.keyboard("{End}");
+    await expect(app.getBoundingClientRect().width).toBeGreaterThan(300);
+    await userEvent.dblClick(handle);
+    await expect(width()).toBe(384);
+  },
+});
+
 export const SendMessage = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "新しいチャット" }));

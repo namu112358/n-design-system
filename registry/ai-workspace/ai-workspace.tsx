@@ -1,8 +1,9 @@
 import { Button, SidebarInset, SidebarProvider, SidebarTrigger } from "@n-design-system/ui";
 import { MessageSquareIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { AiWorkspaceChat, type AiChatMessage } from "./ai-workspace-chat";
+import { AiWorkspaceResizeHandle, DEFAULT_CHAT_WIDTH } from "./ai-workspace-resize-handle";
 import { AiWorkspaceSidebar, type AiWorkspaceSidebarProps } from "./ai-workspace-sidebar";
 
 type AiWorkspaceProps = AiWorkspaceSidebarProps & {
@@ -16,6 +17,9 @@ type AiWorkspaceProps = AiWorkspaceSidebarProps & {
   /** 最初にチャット欄を置く側。選んだ側を覚えておきたいときは、アプリで保存した値を渡す */
   defaultChatSide?: "left" | "right";
   onChatSideChange?: (side: "left" | "right") => void;
+  /** 最初のチャット欄の幅(px)。変えた幅を覚えておきたいときは、アプリで保存した値を渡す */
+  defaultChatWidth?: number;
+  onChatWidthChange?: (width: number) => void;
   /** アプリ画面 */
   children: ReactNode;
 };
@@ -28,11 +32,14 @@ export function AiWorkspace({
   onSend,
   defaultChatSide = "left",
   onChatSideChange,
+  defaultChatWidth = DEFAULT_CHAT_WIDTH,
+  onChatWidthChange,
   children,
   ...sidebar
 }: AiWorkspaceProps) {
   const [chatOpen, setChatOpen] = useState(true);
   const [chatSide, setChatSide] = useState(defaultChatSide);
+  const [chatWidth, setChatWidth] = useState(defaultChatWidth);
 
   // 狭い画面ではチャット欄がアプリ画面を覆うので、閉じてアプリ画面を見せる
   function revealApp() {
@@ -81,13 +88,14 @@ export function AiWorkspace({
           </Button>
         </header>
         {/* 左右は order で入れ替える。要素を動かさないので、スクロール位置やアプリ内の iframe が保たれる */}
-        <div className="flex min-h-0 flex-1">
+        <div
+          className="flex min-h-0 flex-1"
+          style={{ "--chat-width": `${chatWidth}px` } as CSSProperties}
+        >
           <AiWorkspaceChat
             key={sidebar.activeChatId}
-            className={[
-              "w-full lg:w-96 lg:shrink-0",
-              chatSide === "left" ? "lg:border-r" : "lg:order-last lg:border-l",
-            ].join(" ")}
+            // 幅を変えたあとでウィンドウを狭めても、アプリ画面に 20rem を残す
+            className={`w-full lg:w-(--chat-width) lg:max-w-[calc(100%-20rem)] lg:shrink-0 ${chatSide === "right" ? "lg:order-last" : ""}`}
             open={chatOpen}
             title={chatTitle}
             messages={messages}
@@ -96,6 +104,16 @@ export function AiWorkspace({
             side={chatSide}
             onToggleSide={toggleChatSide}
           />
+          {chatOpen && (
+            <AiWorkspaceResizeHandle
+              side={chatSide}
+              width={chatWidth}
+              onResize={(width) => {
+                setChatWidth(width);
+                onChatWidthChange?.(width);
+              }}
+            />
+          )}
           <section
             aria-label="アプリ画面"
             tabIndex={0}

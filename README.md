@@ -41,7 +41,7 @@ npx shadcn add namu112358/n-design-system/empty-state#0.3.1
 | テンプレート | 内容 |
 | --- | --- |
 | `empty-state` | データがまだないときの画面 |
-| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替えと開閉ができる |
+| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替え、開閉、幅の変更ができる |
 
 `ai-workspace` は `AiWorkspaceExample` を表示すると、ダミーのデータで動きます。AI との通信や履歴の保存は、`ai-workspace-example.tsx` を手本にアプリ側でつないでください。
 
