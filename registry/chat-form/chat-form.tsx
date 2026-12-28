@@ -91,6 +91,8 @@ export function ChatFormPrompt({ form, sectionTitle }: ChatFormPromptProps) {
   const [popup, setPopup] = useState<{ field: FieldDef; question: string; open: boolean } | null>(null);
   // 答えて次の質問へ進んだら閉じる。閉じる動きの間は中身を残す
   const isPopupOpen = !!popup?.open && popup.field.id === asking?.id;
+  // 取り消して同じ質問に戻ったときに、ひとりでに開かないようにする
+  if (popup?.open && !isPopupOpen) setPopup({ ...popup, open: false });
 
   // ここで答えると欄が入れ替わるので、次の欄にフォーカスを移す。間違いがあれば、その欄に移す
   useEffect(() => {

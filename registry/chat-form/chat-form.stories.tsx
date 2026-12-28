@@ -215,6 +215,11 @@ export const AnswerInPopup = meta.story({
     await expect(log).toHaveTextContent("質問は以上です。");
     await expect(askingLabel(canvasElement)).toBeUndefined();
     await waitFor(() => expect(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" })).toHaveFocus());
+
+    // 取り消してこの質問に戻っても、ポップアップは開かない
+    await userEvent.keyboard("{Enter}");
+    await expect(prompt.getByRole("button", { name: "大きく開く" })).toBeVisible();
+    await expect(screen.queryByRole("dialog")).toBeNull();
   },
 });
 
