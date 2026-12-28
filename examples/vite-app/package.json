@@ -2,7 +2,11 @@
   "name": "vite-app",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build" },
+  "scripts": {
+    "copy-templates": "rm -rf src/components && mkdir src/components && find ../../registry -name '*.tsx' ! -name '*.stories.tsx' -exec cp {} src/components/ ';'",
+    "dev": "pnpm copy-templates && vite",
+    "build": "pnpm copy-templates && tsc --noEmit && vite build"
+  },
   "dependencies": {
     "@n-design-system/ui": "workspace:*",
     "lucide-react": "^1.96.0",

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@n-design-system/ui/styles.css";
+/* 複製したテンプレートは .gitignore の対象で、自動では読み取られない */
+@source "./components";
 
 /* アプリ独自のテーマ。変数の値だけを上書きする */
 :root {
