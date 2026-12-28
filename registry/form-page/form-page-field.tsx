@@ -2,6 +2,7 @@ import {
   Checkbox,
   CheckboxGroup,
   Field,
+  FieldError,
   FieldItem,
   FieldLabel,
   Input,
@@ -59,17 +60,18 @@ export function isEmpty(value: FormValue | undefined) {
 type FormPageFieldProps = {
   field: FieldDef;
   values: FormValues;
-  error?: string;
+  /** キーごとの間違い */
+  errors: Record<string, string | undefined>;
   onChange: (key: string, value: FormValue) => void;
 };
 
-export function FormPageField({ field, values, error, onChange }: FormPageFieldProps) {
-  if (field.type === "grid") return <NumberGrid {...{ field, values, onChange }} />;
+export function FormPageField({ field, values, errors, onChange }: FormPageFieldProps) {
+  if (field.type === "grid") return <NumberGrid {...{ field, values, errors, onChange }} />;
   return (
     <FormPageItem
       label={field.label}
       hint={field.hint}
-      error={error}
+      error={errors[field.id]}
       optional={field.optional}
       isEmpty={isEmpty(values[field.id])}
       isGroup={field.type === "radio" || field.type === "checkboxes"}
@@ -95,7 +97,7 @@ function FieldInput({ field, value, onChange }: FieldInputProps) {
     case "text":
       return <Input {...text} inputMode={field.inputMode} autoComplete={field.autoComplete} className="max-w-md" />;
     case "date":
-      return <Input {...text} type="date" min="1900-01-01" max="9999-12-31" className="w-44" />;
+      return <Input {...text} type="date" max="9999-12-31" className="w-44" />;
     case "textarea":
       return <Textarea {...text} className="max-w-md" />;
     case "number":
@@ -136,7 +138,10 @@ function FieldInput({ field, value, onChange }: FieldInputProps) {
       return (
         <CheckboxGroup
           value={Array.isArray(value) ? value : []}
-          onValueChange={onChange}
+          // 選んだ順ではなく、並んでいる順で持つ
+          onValueChange={(next) =>
+            onChange(field.options.map((option) => option.value).filter((option) => next.includes(option)))
+          }
           className="flex min-h-8 flex-wrap items-center gap-x-6"
         >
           {field.options.map((option) => (
@@ -164,10 +169,10 @@ function moveByRow(event: KeyboardEvent<HTMLTableElement>) {
   next?.select();
 }
 
-type NumberGridProps = Pick<FormPageFieldProps, "values" | "onChange"> & { field: FieldDef & GridDef };
+type NumberGridProps = Pick<FormPageFieldProps, "values" | "errors" | "onChange"> & { field: FieldDef & GridDef };
 
 /** 行と列のある数字の表 */
-function NumberGrid({ field, values, onChange }: NumberGridProps) {
+function NumberGrid({ field, values, errors, onChange }: NumberGridProps) {
   const sum = (column: Option) =>
     field.rows.reduce((total, row) => total + Number(values[cellKey(field.id, row, column)] ?? 0), 0);
 
@@ -199,7 +204,7 @@ function NumberGrid({ field, values, onChange }: NumberGridProps) {
                 const key = cellKey(field.id, row, column);
                 return (
                   <TableCell key={key}>
-                    <Field>
+                    <Field invalid={!!errors[key]}>
                       <NumberInput
                         aria-label={`${row.label} ${column.label}`}
                         name={key}
@@ -208,6 +213,7 @@ function NumberGrid({ field, values, onChange }: NumberGridProps) {
                         min={0}
                         className="ml-auto min-w-24"
                       />
+                      <FieldError className="text-right">{errors[key]}</FieldError>
                     </Field>
                   </TableCell>
                 );

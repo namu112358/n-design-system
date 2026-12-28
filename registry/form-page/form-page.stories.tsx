@@ -44,16 +44,18 @@ export const InAppShell = meta.story({
 
 export const Save = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/項目を入力済み/)).toHaveTextContent("26 項目のうち 13 項目を入力済み");
-    await expect(canvas.getByRole("link", { name: "出展の内容 残り 2" })).toBeVisible();
+    await expect(canvas.getByText(/項目を入力済み/)).toHaveTextContent("26 項目のうち 12 項目を入力済み");
+    await expect(canvas.getByRole("link", { name: "出展の内容 残り 3" })).toBeVisible();
 
     await userEvent.type(canvas.getByRole("textbox", { name: "紹介文" }), "軽い蓄電池です。");
     const sale = within(canvas.getByRole("radiogroup", { name: "会場での販売" }));
     await userEvent.click(sale.getByText("なし"));
     await expect(sale.getByRole("radio", { name: "なし" })).toBeChecked();
+    const fire = within(canvas.getByRole("radiogroup", { name: "火気の使用" }));
+    await userEvent.click(fire.getByText("なし"));
     await expect(canvas.getByText(/項目を入力済み/)).toHaveTextContent("26 項目のうち 15 項目を入力済み");
     await expect(canvas.getByRole("link", { name: "出展の内容 入力済み" })).toBeVisible();
-    await expect(canvas.getByText("保存していない変更が 2 件あります")).toBeVisible();
+    await expect(canvas.getByText("保存していない変更が 3 件あります")).toBeVisible();
 
     // 未入力の項目が残っていても、保存できる
     const save = canvas.getByRole("button", { name: "保存する" });
@@ -118,6 +120,55 @@ export const OnlyEmpty = meta.story({
     const summary = canvas.getByRole("textbox", { name: "紹介文" });
     await userEvent.type(summary, "軽い");
     await expect(summary).toHaveValue("軽い");
+  },
+});
+
+// 絞り込んだ後に出てきた項目も、入力している間は消えない
+export const OnlyEmptyConditional = meta.story({
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "未入力の項目だけを表示" }));
+    const fire = within(canvas.getByRole("radiogroup", { name: "火気の使用" }));
+    await userEvent.click(fire.getByRole("radio", { name: "あり" }));
+    const use = canvas.getByRole("textbox", { name: "火気の用途" });
+    await userEvent.type(use, "調理の実演");
+    await expect(use).toHaveValue("調理の実演");
+    await expect(use).toHaveFocus();
+  },
+});
+
+export const OutOfRange = meta.story({
+  play: async ({ canvas }) => {
+    const size = canvas.getByRole("textbox", { name: "小間の数" });
+    // 絞り込みで隠れた欄も、表の欄も確かめる
+    await userEvent.type(canvas.getByLabelText("搬入する日"), "0030-04-10");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "未入力の項目だけを表示" }));
+    await userEvent.type(size, "15{Enter}");
+    await expect(canvas.getByRole("alert")).toHaveTextContent("2 か所を直してください。");
+    await expect(size).toHaveFocus();
+    await expect(size).toHaveValue("15");
+    await expect(size).toHaveAccessibleDescription(/10 以下の数字を入れてください。/);
+    await expect(canvas.getByLabelText("搬入する日")).toBeInvalid();
+  },
+});
+
+export const EditWhileSaving = meta.story({
+  play: async ({ canvas }) => {
+    const summary = canvas.getByRole("textbox", { name: "紹介文" });
+    await userEvent.type(summary, "軽い");
+    await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
+    await userEvent.type(summary, "です");
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("保存しました。"));
+    await expect(canvas.getByText("保存していない変更が 1 件あります")).toBeVisible();
+  },
+});
+
+export const Reselect = meta.story({
+  play: async ({ canvas }) => {
+    const option = canvas.getByRole("checkbox", { name: "省エネ" });
+    await userEvent.click(option);
+    await expect(canvas.getByText("保存していない変更が 1 件あります")).toBeVisible();
+    await userEvent.click(option);
+    await expect(canvas.queryByText(/保存していない変更/)).toBeNull();
   },
 });
 

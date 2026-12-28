@@ -12,6 +12,7 @@ export type NumberInputProps = Omit<
   /** 空は null。0 とは分ける */
   value: number | null
   onValueChange: (value: number | null) => void
+  /** 範囲の外の数字も、そのまま返す。直してもらうかは、使う側の検査で決める */
   min?: number
   max?: number
   /** 欄の右に出す単位。Field の中では、欄の説明としても読み上げる */
@@ -37,6 +38,8 @@ function NumberInput({
   return (
     <NumberField.Root
       {...{ id, name, value, min, max, disabled, readOnly, required }}
+      // 打った数字を、知らせずに範囲の端へ書き換えない
+      allowOutOfRange
       inputRef={ref}
       locale="ja-JP"
       onValueChange={(next) => onValueChange(next)}

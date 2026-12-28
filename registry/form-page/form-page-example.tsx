@@ -79,7 +79,6 @@ const initialValues: FormValues = {
   email: "sato@example.com",
   product: "持ち運べる蓄電池",
   fields: ["省エネ", "防災"],
-  fire: "no",
   power: "yes",
   budget: 1200000,
   "staff.1 日目.説明": 4,
@@ -89,13 +88,28 @@ const initialValues: FormValues = {
 
 type Errors = Record<string, string | undefined>;
 
+function rangeError(field: FieldDef, value: FormValue | undefined) {
+  // 年を 2 桁で入れると、0030 年などになる
+  if (field.type === "date" && value && value < "1900") return "年は 4 桁で、月と日も入れてください。";
+  if (typeof value !== "number") return;
+  if (value < 0) return "0 以上の数字を入れてください。";
+  if (field.type === "number" && field.max && value > field.max) return `${field.max} 以下の数字を入れてください。`;
+}
+
 /** 未入力は間違いにしない。入れた値だけを確かめる */
 function validate(values: FormValues, form: HTMLFormElement): Errors {
   const errors: Errors = {};
-  // 途中まで入れた日付は値が空になり、2 桁で入れた年は 0030 年などになるので、欄に聞く
+  // 途中まで入れた日付は値が空になるので、欄に聞く
   for (const input of form.querySelectorAll<HTMLInputElement>("input[type=date]")) {
-    const { badInput, rangeUnderflow } = input.validity;
-    if (badInput || rangeUnderflow) errors[input.name] = "年は 4 桁で、月と日も入れてください。";
+    if (input.validity.badInput) errors[input.name] = "年は 4 桁で、月と日も入れてください。";
+  }
+  // 絞り込みで隠れている欄もあるので、範囲は値で確かめる
+  for (const field of sections.flatMap((section) => section.fields)) {
+    if (!isVisible(field, values)) continue;
+    for (const key of keysOf(field)) {
+      const error = rangeError(field, values[key]);
+      if (error) errors[key] = error;
+    }
   }
   const { email, moveIn, moveOut } = values;
   if (typeof email === "string" && email && !/^\S+@\S+$/.test(email)) {
@@ -157,18 +171,22 @@ function useFormPage() {
 
 export function FormPageExample({ title }: { title?: string }) {
   const { values, errors, change, submit, ...state } = useFormPage();
-  // 絞り込んだときに未入力だった項目。入力した途端に消えないように、その場で決めておく
-  const [filteredIds, setFilteredIds] = useState<string[] | null>(null);
+  // 絞り込んだときに入力済みだった項目。入力した途端に消えないように、その場で決めておく
+  const [hiddenIds, setHiddenIds] = useState<string[] | null>(null);
 
   const allFields = sections.flatMap((section) => section.fields);
   const required = allFields.filter((field) => !field.optional && isVisible(field, values));
   const total = required.flatMap(keysOf).length;
   const remaining = required.flatMap((field) => emptyKeys(field, values)).length;
 
+  const answeredIds = () =>
+    allFields
+      .filter((field) => isVisible(field, values) && emptyKeys(field, values).length === 0)
+      .map((field) => field.id);
+  const errorKeys = (field: FieldDef) => keysOf(field).filter((key) => errors[key]);
+  // 直す所のある項目は、いつも出す
   const isShown = (field: FieldDef) =>
-    isVisible(field, values) &&
-    // 絞り込んだ後に出てきた項目と、直す所のある項目は、いつも出す
-    (!filteredIds || filteredIds.includes(field.id) || (!!field.showWhen && isEmpty(values[field.id])) || !!errors[field.id]);
+    isVisible(field, values) && (!hiddenIds?.includes(field.id) || errorKeys(field).length > 0);
   const shownSections = sections.map((section) => ({ ...section, fields: section.fields.filter(isShown) }));
 
   return (
@@ -180,18 +198,14 @@ export function FormPageExample({ title }: { title?: string }) {
         id: section.id,
         title: section.title,
         remaining: section.fields.flatMap((field) => emptyKeys(field, values)).length,
-        errorCount: section.fields.filter((field) => errors[field.id]).length,
+        errorCount: section.fields.flatMap(errorKeys).length,
       }))}
       onSubmit={submit}
       toolbar={
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
-            checked={!!filteredIds}
-            onCheckedChange={(checked) =>
-              setFilteredIds(
-                checked ? allFields.filter((field) => emptyKeys(field, values).length > 0).map((field) => field.id) : null,
-              )
-            }
+            checked={!!hiddenIds}
+            onCheckedChange={(checked) => setHiddenIds(checked ? answeredIds() : null)}
           />
           未入力の項目だけを表示
         </label>
@@ -201,7 +215,7 @@ export function FormPageExample({ title }: { title?: string }) {
         <FormPageSection key={section.id} {...section}>
           {fields.length === 0 && <p className="text-muted-foreground text-sm">すべて入力済みです。</p>}
           {fields.map((field) => (
-            <FormPageField key={field.id} field={field} values={values} error={errors[field.id]} onChange={change} />
+            <FormPageField key={field.id} field={field} values={values} errors={errors} onChange={change} />
           ))}
         </FormPageSection>
       ))}

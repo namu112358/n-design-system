@@ -49,14 +49,20 @@ export function FormPage(props: FormPageProps) {
   const isDirty = changeCount > 0;
 
   useEffect(() => {
-    if (!isDirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    const warn = (event: BeforeUnloadEvent) => {
+      // 途中まで入れた日付は値が空のままで、変更に数えられないので、欄に聞く
+      const inputs = formRef.current?.querySelectorAll("input") ?? [];
+      if (isDirty || Array.from(inputs).some((input) => input.validity.badInput)) event.preventDefault();
+    };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [isDirty]);
 
   useEffect(() => {
-    if (result?.tone === "error") formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    if (result?.tone !== "error") return;
+    const invalid = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+    // RadioGroup は、まとまりではなく中のボタンにフォーカスが当たる
+    (invalid?.role === "radiogroup" ? invalid.querySelector<HTMLElement>("[role=radio][tabindex='0']") : invalid)?.focus();
   }, [result]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -90,9 +96,10 @@ export function FormPage(props: FormPageProps) {
         <Button type="submit" aria-disabled={isSaving} className="aria-disabled:opacity-50">
           {isSaving ? "保存しています…" : "保存する"}
         </Button>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-x-4">
           <Notice tone={result?.tone}>{result?.text}</Notice>
-          {!result && (
+          {/* 保存している間に変えた分は、保存の結果と一緒に出す */}
+          {(!result || (isDirty && result.tone === "success")) && (
             <p className="text-muted-foreground text-sm">
               {isDirty ? `保存していない変更が ${changeCount} 件あります` : "未入力の項目が残っていても保存できます"}
             </p>
