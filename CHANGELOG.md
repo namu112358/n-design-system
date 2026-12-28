@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/namu112358/n-design-system/compare/0.5.0...0.6.0) (2026-12-28)
+
+
+### Features
+
+* 設定画面のテンプレートと Field、Notice を追加する ([#19](https://github.com/namu112358/n-design-system/issues/19)) ([846f1e1](https://github.com/namu112358/n-design-system/commit/846f1e16b6b225af83734420accd7d79919fd8fb))
+
 ## [0.5.0](https://github.com/namu112358/n-design-system/compare/0.4.0...0.5.0) (2026-12-28)
 
 
