@@ -1,6 +1,6 @@
 # Third-party notices
 
-Button の実装は [shadcn/ui](https://github.com/shadcn-ui/ui) のコードをもとにしています。
+Button、`cn`、テーマの CSS 変数は [shadcn/ui](https://github.com/shadcn-ui/ui) のコードをもとにしています。
 
 ```text
 MIT License
