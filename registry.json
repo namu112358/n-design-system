@@ -68,6 +68,26 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "list-page",
+      "type": "registry:component",
+      "title": "List Page",
+      "description": "見出し、追加ボタン、表と、読み込み中・0 件・失敗の表示をそろえた一覧画面のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.6.1",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/list-page/list-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/list-page/list-page-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
