@@ -5,7 +5,7 @@ import { Collapsible } from "@base-ui/react/collapsible"
 import { Popover } from "@base-ui/react/popover"
 import { ChevronRightIcon } from "lucide-react"
 
-import { useSidebarIconOnly } from "../hooks/use-sidebar-icon-only.js"
+import { SidebarCollapsibleContext } from "../hooks/sidebar-collapsible-context.js"
 import { cn } from "../lib/utils.js"
 import {
   SidebarGroup,
@@ -14,7 +14,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
+  useSidebar,
 } from "./sidebar.js"
+
+/** サイドバーがアイコンだけに畳まれているか */
+function useIconOnly() {
+  const collapsible = React.useContext(SidebarCollapsibleContext)
+  return useSidebar().state === "collapsed" && collapsible === "icon"
+}
 
 type OpenProps = {
   defaultOpen?: boolean
@@ -54,7 +61,7 @@ function SidebarGroupCollapsible({
   children,
   ...props
 }: SidebarGroupCollapsibleProps) {
-  const iconOnly = useSidebarIconOnly()
+  const iconOnly = useIconOnly()
   const [open, setOpen] = useOpen({ defaultOpen, open: openProp, onOpenChange })
 
   return (
@@ -102,7 +109,7 @@ function SidebarMenuCollapsible({
   children,
   ...props
 }: SidebarMenuCollapsibleProps) {
-  const iconOnly = useSidebarIconOnly()
+  const iconOnly = useIconOnly()
   const [open, setOpen] = useOpen({ defaultOpen, open: openProp, onOpenChange })
   const [popupOpen, setPopupOpen] = React.useState(false)
   const panelId = React.useId()
