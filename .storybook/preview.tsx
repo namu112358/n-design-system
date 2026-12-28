@@ -20,12 +20,12 @@ const preview = definePreview({
   },
   initialGlobals: { theme: "light" },
   decorators: [
-    (Story, { globals, viewMode }) => {
+    (Story, { globals, viewMode, parameters }) => {
       // Dialog などは body の直下に出るので、単独表示では html にもテーマを付ける
       document.documentElement.classList.toggle("dark", viewMode === "story" && globals.theme === "dark");
       return (
         <div className={globals.theme === "dark" ? "dark" : undefined}>
-          <div className="bg-background text-foreground p-6">
+          <div className={`bg-background text-foreground ${parameters.layout === "fullscreen" ? "" : "p-6"}`}>
             <Story />
           </div>
         </div>

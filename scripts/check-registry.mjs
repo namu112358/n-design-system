@@ -13,15 +13,6 @@ const errors = registry.items.flatMap((item) =>
     .map((dep) => `${item.name}: ${dep} (期待値 ${expected})`),
 );
 
-// 検証用アプリの複製が、テンプレートの原本とずれていないこと
-const text = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-if (
-  text("../registry/empty-state/empty-state.tsx") !==
-  text("../examples/vite-app/src/components/empty-state.tsx")
-) {
-  errors.push("empty-state: examples/vite-app の複製が原本と異なります");
-}
-
 if (errors.length > 0) {
   console.error(errors.join("\n"));
   process.exit(1);

@@ -38,6 +38,13 @@ npx shadcn add namu112358/n-design-system/empty-state#0.3.1
 
 `0.3.0` 以前のタグには `v` が付きます(例: `v0.3.0`)。
 
+| テンプレート | 内容 |
+| --- | --- |
+| `empty-state` | データがまだないときの画面 |
+| `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替え、開閉、幅の変更ができる |
+
+`ai-workspace` は `AiWorkspaceExample` を表示すると、ダミーのデータで動きます。AI との通信や履歴の保存は、`ai-workspace-example.tsx` を手本にアプリ側でつないでください。
+
 ### コンポーネントを増やすとき
 
 いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。

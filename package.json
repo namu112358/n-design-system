@@ -31,7 +31,7 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/styles/*.css dist/",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p registry",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

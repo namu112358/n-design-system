@@ -4,3 +4,6 @@ storybook-static/
 *.tgz
 *.log
 .DS_Store
+
+# registry/ から build と dev のたびに複製する
+examples/vite-app/src/components/
