@@ -68,10 +68,11 @@ npx shadcn add namu112358/n-design-system/empty-state#0.7.0
 | --- | --- |
 | `empty-state` | データがまだないときの画面 |
 | `ai-workspace` | サイドバー(メニューと AI チャットの履歴)、ヘッダー、チャット欄、アプリ画面を並べた SaaS の画面。チャット欄は左右の入れ替え、開閉、幅の変更ができる |
+| `app-shell` | サイドバーのメニューとヘッダーを付けた管理画面の枠。中に `settings-page` や `list-page` を置ける |
 | `settings-page` | 節ごとに入力欄と保存ボタンを並べた設定画面。変更できない人には、項目名と値だけを見せられる |
 | `list-page` | 見出し、追加ボタン、表を並べた一覧画面。読み込み中、0 件、読み込みの失敗の表示と、削除の前の確認が付く |
 
-画面のテンプレートは、名前に `Example` が付くもの(`AiWorkspaceExample` など)を表示すると、ダミーのデータで動きます。通信や保存は、`-example.tsx` のファイルを手本にアプリ側でつないでください。
+画面のテンプレートは、名前に `Example` が付くもの(`AiWorkspaceExample` など)を表示すると、ダミーのデータで動きます。通信や保存は、`-example.tsx` のファイルを手本にアプリ側でつないでください。`app-shell` や `ai-workspace` の中に置くときは、画面名がヘッダーに出るので、`settings-page` と `list-page` の `title` を省きます。
 
 ### コンポーネントを増やすとき
 
