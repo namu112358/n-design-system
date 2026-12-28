@@ -1,6 +1,7 @@
 # 自動でマージするのは次の 2 種類
-# - automerge ラベルを付けた PR(検査の合格後)
+# - リポジトリの所有者と Dependabot の PR(検査の合格後。止めたいときは draft にする)
 # - Release Please のリリース用 PR
+# 外部の人の PR は対象外で、手動でマージする
 merge_queue:
   max_parallel_checks: 1
 
@@ -29,13 +30,15 @@ queue_rules:
       - base = main
       - check-success = title
       - check-success = test
+      - check-success = qlty check
 
 merge_protections_settings:
   auto_merge_conditions:
     - base = main
     - -draft
     - or:
-        - label = automerge
+        - author = namu112358
+        - author = dependabot[bot]
         - and:
             - author = github-actions[bot]
             - head ~= ^release-please--

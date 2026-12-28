@@ -59,7 +59,7 @@ pnpm verify      # CI と同じ検査をまとめて実行
 
 PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)にし、squash merge します。Release Please がタイトルから版と変更履歴を作ります。
 
-`automerge` ラベルを付けた PR は、検査が通ると Mergify がマージします。Release Please が作るリリース用の PR はラベルがなくても自動でマージされ、続けて npm に公開されます。
+リポジトリの所有者と Dependabot の PR は、検査が通ると Mergify が自動でマージします。まだマージしたくない PR は draft にしてください。外部からの PR は手動でマージします。Release Please が作るリリース用の PR も自動でマージされ、続けて npm に公開されます。
 
 ## 最初の公開
 
