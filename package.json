@@ -71,5 +71,8 @@
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "storybook": {
+    "url": "https://main--6b32437548cd4b2f5f2ac10f.chromatic.com"
+  }
 }

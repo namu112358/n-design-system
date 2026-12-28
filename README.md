@@ -2,8 +2,6 @@
 
 React と Tailwind CSS v4 向けのコンポーネント集です。[shadcn/ui](https://ui.shadcn.com) の設計と [Base UI](https://base-ui.com) をもとにしています。
 
-> 準備中です。npm にはまだ公開していません。
-
 ## 配布の分け方
 
 | 対象 | 配布方法 | 置き場所 |
@@ -61,15 +59,18 @@ PR のタイトルは Conventional Commits の形式(`feat:`、`fix:` など)に
 
 リポジトリの所有者と Dependabot の PR は、検査が通ると Mergify が自動でマージします。まだマージしたくない PR は draft にしてください。外部からの PR は手動でマージします。Release Please が作るリリース用の PR も自動でマージされ、続けて npm に公開されます。
 
-## 最初の公開
+## リリース
 
-1. npm にログインし、`pnpm build && npm publish` で `0.1.0` を手元から公開する
-2. 公開したコミットに `v0.1.0` のタグを付ける
-3. npm のパッケージ設定で、trusted publisher にこのリポジトリの `release.yml` を登録する
-4. GitHub の Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にし、Actions の変数 `NPM_PUBLISH_ENABLED` を `true` にする(ここからリリース用の PR が作られ、自動で公開される)
-5. 登録から 2 日以内に、`release.yml` から次の版を公開する
+`main` にマージすると、Release Please がリリース用の PR を作ります。この PR は自動でマージされ、GitHub Release の作成と npm への公開まで Actions が行います。
 
-Storybook の公開と VRT は、Actions のシークレット `CHROMATIC_PROJECT_TOKEN` を登録すると動きます。
+npm の trusted publishing は、パッケージができてからでないと設定できません。最初の版だけは次の流れで公開します。
+
+1. npm で、`@n-design-system` に対する権限が「承認待ちの登録のみ」(read-write-stage-only)のトークンを作り、Actions のシークレット `NPM_STAGE_TOKEN` に登録する
+2. Actions が `0.1.0` を承認待ちとして登録したら、npm 上で承認する
+3. npm のパッケージ設定で、trusted publisher にこのリポジトリの `release.yml` を登録し、`npm publish` を許可する
+4. `NPM_STAGE_TOKEN` を削除する。以後はトークンなしで自動公開される
+
+Storybook の公開と VRT は Chromatic で行います。シークレット `CHROMATIC_PROJECT_TOKEN` が必要です。
 
 ## ライセンス
 
