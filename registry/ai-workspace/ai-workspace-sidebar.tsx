@@ -13,6 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
   useSidebar,
 } from "@n-design-system/ui";
 import { ChevronsUpDownIcon, CircleUserIcon, SquarePenIcon, type LucideIcon } from "lucide-react";
@@ -57,6 +58,8 @@ export function AiWorkspaceSidebar({
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
+        {/* スマートフォンでは画面を覆うので、中にも閉じるボタンを置く */}
+        <SidebarTrigger className="self-end md:hidden" aria-label="サイドバーを閉じる" />
         <nav aria-label="メニュー">
           <SidebarMenu>
             {menu.map(({ id, label, icon: Icon }) => (

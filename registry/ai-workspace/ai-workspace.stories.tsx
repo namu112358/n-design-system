@@ -71,5 +71,10 @@ export const Narrow = meta.story({
     await userEvent.click(sidebar.getByRole("button", { name: "顧客" }));
     await expect(app).toBeVisible();
     await expect(canvas.getByLabelText("AI チャット")).not.toBeVisible();
+
+    await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "サイドバーを開閉する" }));
+    await userEvent.click(await within(document.body).findByRole("button", { name: "サイドバーを閉じる" }));
+    await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
   },
 });
