@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/namu112358/n-design-system/compare/0.4.0...0.5.0) (2026-12-28)
+
+
+### Features
+
+* ホバーで Button の文字を読みにくくせず、ai-workspace に返答の候補などを足す ([#15](https://github.com/namu112358/n-design-system/issues/15)) ([c2e194d](https://github.com/namu112358/n-design-system/commit/c2e194da4191491d29a71b87d9dcec1205b72ec3))
+
 ## [0.4.0](https://github.com/namu112358/n-design-system/compare/0.3.1...0.4.0) (2026-12-28)
 
 
