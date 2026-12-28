@@ -1,0 +1,44 @@
+import preview from "../../.storybook/preview.js";
+
+import { Progress } from "./progress.js";
+
+/**
+ * Displays an indicator showing the completion progress of a task, typically
+ * displayed as a progress bar.
+ */
+const meta = preview.meta({
+  title: "Components/Progress",
+  component: Progress,
+  tags: ["autodocs"],
+  argTypes: {},
+  args: {
+    "aria-label": "Progress",
+    value: 30,
+    max: 100,
+  },
+});
+
+export default meta;
+
+/**
+ * The default form of the progress.
+ */
+export const Default = meta.story({ parameters: { chromatic: { disableSnapshot: false } } });
+
+/**
+ * When the progress is indeterminate.
+ */
+export const Indeterminate = meta.story({
+  args: {
+    value: undefined,
+  },
+});
+
+/**
+ * When the progress is completed.
+ */
+export const Completed = meta.story({
+  args: {
+    value: 100,
+  },
+});

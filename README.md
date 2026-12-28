@@ -34,6 +34,12 @@ import { Button } from "@n-design-system/ui";
 npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 ```
 
+### 含めていないコンポーネント
+
+次のものは専用のライブラリに依存するため、パッケージに含めていません。必要なアプリで `npx shadcn add <名前>` を実行して取り込んでください。
+
+calendar、carousel、chart、code-block、command、input-otp、message-scroller、questionnaire、resizable、sonner(代わりに `Toaster` と `toast` があります)
+
 ## テーマ
 
 アプリ側の CSS で変数の値だけを上書きします。ダークテーマは、祖先の要素に `dark` クラスを付けると有効になります。`:root` で上書きした変数は、`.dark` でも指定してください。
@@ -70,7 +76,7 @@ npm の trusted publishing は、パッケージができてからでないと�
 3. npm のパッケージ設定で、trusted publisher にこのリポジトリの `release.yml` を登録し、`npm publish` を許可する
 4. `NPM_STAGE_TOKEN` を削除する。以後はトークンなしで自動公開される
 
-Storybook の公開と VRT は Chromatic で行います。シークレット `CHROMATIC_PROJECT_TOKEN` が必要です。
+Storybook の公開と VRT は Chromatic で行います。無料枠は月 5,000 枚なので、撮影は既定で無効にし、残したい Story だけ `parameters: { chromatic: { disableSnapshot: false } }` で有効にします。シークレット `CHROMATIC_PROJECT_TOKEN` が必要です。
 
 ## ライセンス
 
