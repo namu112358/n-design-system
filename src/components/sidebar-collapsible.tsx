@@ -115,11 +115,14 @@ function SidebarMenuCollapsible({
   const panelId = React.useId()
   const expanded = open && !iconOnly
 
+  // 残しておくと、次にアイコンだけに畳んだときに勝手に開く
+  if (popupOpen && !iconOnly) setPopupOpen(false)
+
   return (
     <Collapsible.Root open={expanded} render={<SidebarMenuItem {...props} />}>
       {/* 幅を切り替えてもフォーカスが外れないように、同じボタンで両方の開閉を受ける */}
       <Popover.Root
-        open={popupOpen && iconOnly}
+        open={popupOpen}
         onOpenChange={(next) =>
           iconOnly ? setPopupOpen(next) : setOpen(!open)
         }

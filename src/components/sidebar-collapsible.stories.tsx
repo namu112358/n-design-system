@@ -164,3 +164,19 @@ export const ShouldKeepStateAcrossWidth = meta.story({
     await waitFor(() => expect(canvas.queryByRole("button", { name: "ヘルプ" })).toBeNull());
   },
 });
+
+export const ShouldForgetPopupAcrossWidth = meta.story({
+  name: "子の一覧を出したまま幅を戻すと、次に畳んだときは閉じている",
+  tags: ["!dev", "!autodocs", "!manifest"],
+  render: (args) => <Example {...args} sidebarOpen={false} />,
+  play: async ({ canvas }) => {
+    const settings = canvas.getByRole("button", { name: "設定" });
+    await userEvent.click(settings);
+    await screen.findByRole("dialog", { name: "設定" });
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await waitFor(() => expect(canvas.queryByRole("link", { name: "メンバー" })).toBeNull());
+    await expect(screen.queryByRole("dialog")).toBeNull();
+  },
+});
