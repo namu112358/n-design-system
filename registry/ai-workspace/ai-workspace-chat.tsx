@@ -10,11 +10,12 @@ import {
   InputGroupTextarea,
 } from "@n-design-system/ui";
 import { ArrowUpIcon, PanelLeftIcon, PanelRightIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export type AiChatMessage = {
   id: string;
-  role: "user" | "assistant";
+  /** note は、アプリ画面で起きたことなどの短い知らせ */
+  role: "user" | "assistant" | "note";
   text: string;
   /** AI が示す返答の候補。最後のメッセージのものだけをボタンで出し、押すとその文を送る */
   choices?: string[];
@@ -25,6 +26,7 @@ type AiWorkspaceChatProps = {
   title: string;
   messages: AiChatMessage[];
   isResponding: boolean;
+  prompt?: ReactNode;
   onSend: (text: string) => void;
   unavailableReason?: string;
   inputNote?: string;
@@ -38,6 +40,7 @@ export function AiWorkspaceChat({
   title,
   messages,
   isResponding,
+  prompt,
   onSend,
   unavailableReason,
   inputNote,
@@ -66,7 +69,7 @@ export function AiWorkspaceChat({
           <SideIcon />
         </Button>
       </div>
-      <ChatLog open={open} messages={messages} isResponding={isResponding} />
+      <ChatLog open={open} messages={messages} isResponding={isResponding} prompt={prompt} />
       {choices.length > 0 && (
         <ul aria-label="返答の候補" className="flex shrink-0 flex-wrap gap-2 px-3 pt-2">
           {choices.map((choice) => (
@@ -93,7 +96,9 @@ export function AiWorkspaceChat({
   );
 }
 
-function ChatLog({ open, messages, isResponding }: Pick<AiWorkspaceChatProps, "open" | "messages" | "isResponding">) {
+type ChatLogProps = Pick<AiWorkspaceChatProps, "open" | "messages" | "isResponding" | "prompt">;
+
+function ChatLog({ open, messages, isResponding, prompt }: ChatLogProps) {
   const logRef = useRef<HTMLDivElement>(null);
 
   // 閉じている間はスクロールできないので、開いたときにも末尾へ移す
@@ -113,16 +118,24 @@ function ChatLog({ open, messages, isResponding }: Pick<AiWorkspaceChatProps, "o
       {messages.length === 0 && (
         <p className="text-muted-foreground m-auto text-sm">何をお手伝いしましょうか?</p>
       )}
-      {messages.map((message) => (
-        <Bubble
-          key={message.id}
-          variant={message.role === "user" ? "secondary" : "ghost"}
-          align={message.role === "user" ? "end" : "start"}
-        >
-          <BubbleContent className="whitespace-pre-wrap">{message.text}</BubbleContent>
-        </Bubble>
-      ))}
+      {messages.map((message) =>
+        message.role === "note" ? (
+          <p key={message.id} className="text-muted-foreground border-l-2 pl-3 text-xs wrap-anywhere">
+            {message.text}
+          </p>
+        ) : (
+          <Bubble
+            key={message.id}
+            variant={message.role === "user" ? "secondary" : "ghost"}
+            align={message.role === "user" ? "end" : "start"}
+          >
+            <BubbleContent className="whitespace-pre-wrap">{message.text}</BubbleContent>
+          </Bubble>
+        ),
+      )}
       {isResponding && <p className="text-muted-foreground animate-pulse text-sm">考えています…</p>}
+      {/* 会話ではないので、出るたびに中身を読み上げない */}
+      {prompt && <div aria-live="off">{prompt}</div>}
     </div>
   );
 }

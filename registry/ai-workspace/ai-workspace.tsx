@@ -15,6 +15,8 @@ type AiWorkspaceProps = AiWorkspaceSidebarProps & {
   messages: AiChatMessage[];
   /** AI の返答を待っている間は true */
   isResponding?: boolean;
+  /** 会話の最後に出す、その場で答えるための入力欄など */
+  chatPrompt?: ReactNode;
   onSend: (text: string) => void;
   /** AI を使えないときの理由。渡すと、理由を出して送信を止める */
   unavailableReason?: string;
@@ -38,6 +40,7 @@ export function AiWorkspace({
   chatTitle,
   messages,
   isResponding = false,
+  chatPrompt,
   onSend,
   unavailableReason,
   inputNote,
@@ -119,6 +122,7 @@ export function AiWorkspace({
             title={chatTitle}
             messages={messages}
             isResponding={isResponding}
+            prompt={chatPrompt}
             onSend={onSend}
             unavailableReason={unavailableReason}
             inputNote={inputNote}

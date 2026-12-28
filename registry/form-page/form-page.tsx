@@ -160,13 +160,15 @@ type FormPageItemProps = {
   error?: string;
   optional?: boolean;
   isEmpty: boolean;
+  /** 「未入力」「任意」の代わりに出す印 */
+  badge?: ReactNode;
   /** RadioGroup など、欄が 2 つ以上あるとき */
   isGroup?: boolean;
   children: ReactNode;
 };
 
 /** 1 項目。幅があれば、項目名を左、入力欄を右に並べる */
-export function FormPageItem({ label, hint, error, optional, isEmpty, isGroup, children }: FormPageItemProps) {
+export function FormPageItem({ label, hint, error, optional, isEmpty, badge, isGroup, children }: FormPageItemProps) {
   return (
     <Field
       invalid={!!error}
@@ -180,7 +182,7 @@ export function FormPageItem({ label, hint, error, optional, isEmpty, isGroup, c
         ) : (
           <FieldLabel>{label}</FieldLabel>
         )}
-        {isEmpty && <Badge variant={optional ? "outline" : "secondary"}>{optional ? "任意" : "未入力"}</Badge>}
+        {badge ?? (isEmpty && <Badge variant={optional ? "outline" : "secondary"}>{optional ? "任意" : "未入力"}</Badge>)}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         {children}
