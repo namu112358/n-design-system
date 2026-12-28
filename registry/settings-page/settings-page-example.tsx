@@ -136,7 +136,7 @@ function NotificationForm({ onSave }: { onSave: (values: Values) => Promise<unkn
     <SettingsForm {...form}>
       <Field invalid={!!errors.email}>
         <FieldLabel required>通知の送り先</FieldLabel>
-        <Input required type="email" autoComplete="email" {...input("email")} />
+        <Input required inputMode="email" autoComplete="email" {...input("email")} />
         <FieldError>{errors.email}</FieldError>
       </Field>
     </SettingsForm>
