@@ -54,6 +54,8 @@ type State = {
   history: FormValues[];
   /** アプリ画面で入力している途中の項目と、その前の値 */
   editing: { fieldId: string; before: FormValues } | null;
+  /** 文を送った後に、利用者が入れたキー。返答の値で上書きしない */
+  touched: string[];
   /** 画面に見せる項目 */
   reveal: { fieldId?: string; count: number };
   /** チャットから入ったばかりの項目 */
@@ -98,6 +100,13 @@ export function formatValue(field: FieldDef, value: FormValue | undefined): stri
   return String(value);
 }
 
+/** 2 月 31 日のような、暦にない日付を除く */
+function isDate(value: FormValue | undefined) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 /** AI が返した値が、項目の種類に合うか */
 function accepts(field: FieldDef, value: FormValue | undefined) {
   if (isEmpty(value)) return false;
@@ -111,7 +120,7 @@ function accepts(field: FieldDef, value: FormValue | undefined) {
     case "checkboxes":
       return Array.isArray(value) && value.every((item) => field.options.some((option) => option.value === item));
     case "date":
-      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+      return isDate(value);
     default:
       return typeof value === "string";
   }
@@ -192,20 +201,31 @@ function settle(rules: Rules, state: State): State {
   );
 }
 
+/** 入れなかった項目と、その理由を知らせる */
+function explain(state: State, rejected: ReturnType<typeof fill>["rejected"]): State {
+  return rejected.reduce(
+    (next, { field, reason }) =>
+      push(next, { role: "note", text: `「${field.label}」には入れていません。${reason ?? "項目に合わない値でした。"}` }),
+    state,
+  );
+}
+
 function applyReply(rules: Rules, state: State, { reply, askedId }: Extract<Action, { type: "reply" }>): State {
   let next = reply.text ? push(state, { role: "assistant", text: reply.text }) : state;
-  const result = fill(rules, next, reply.values ?? {}, reply.source);
+  // 返答を待つ間に利用者が入れた値は、そのまま残す
+  const incoming = reply.values ?? {};
+  const kept = rules.fields.filter((field) => keysOf(field).some((key) => key in incoming && state.touched.includes(key)));
+  const result = fill(rules, next, pick(incoming, Object.keys(incoming).filter((key) => !state.touched.includes(key))), reply.source);
   next = result.state;
+  if (kept.length > 0) next = push(next, { role: "note", text: `${quote(kept)}は、先に入れた値を残しました` });
   const others = result.filled.filter((field) => field.id !== askedId);
   if (others.length > 0) {
     const [first] = result.filled;
     const only = result.filled.length === 1 && first && formatValue(first, next.values[first.id]);
     next = push(next, { role: "note", text: `${quote(result.filled)}に入れました${only ? `: ${only}` : ""}` });
   }
-  for (const { field, reason } of result.rejected) {
-    next = push(next, { role: "note", text: `「${field.label}」には入れていません。${reason ?? "項目に合わない値でした。"}` });
-  }
-  if (reply.skip && askedId) next = { ...next, skipped: [...next.skipped, askedId] };
+  next = explain(next, result.rejected);
+  if (reply.skip && askedId && findAsking(rules, next)?.id === askedId) next = { ...next, skipped: [...next.skipped, askedId] };
   next = ask(rules, next);
   // 聞いていない項目に入れたときは、そこを見せる
   const isAnswer = result.filled.length === 0 || others.length < result.filled.length;
@@ -222,6 +242,7 @@ function start({ initialValues = {}, greeting, ...rules }: ChatFormOptions, valu
     nextId: 1,
     history: [],
     editing: null,
+    touched: [],
     reveal: { count: 1 },
     filled: { fieldIds: [], count: 0 },
   };
@@ -238,6 +259,7 @@ function edit(rules: Rules, state: State, key: string, value: FormValue): State 
   const next: State = {
     ...state,
     values: { ...state.values, [key]: value },
+    touched: [...state.touched, key],
     sources: { ...state.sources, [key]: undefined },
     skipped: state.skipped.filter((id) => id !== field.id),
     history: forget(state.history, key),
@@ -250,8 +272,9 @@ function answer(rules: Rules, state: State, values: FormValues): State {
   const field = findAsking(rules, state);
   if (!field) return state;
   const text = formatValue(field, values[field.id]) || "入力しました";
-  const next = fill(rules, push(state, { role: "user", text }), values).state;
-  return revealAsking(rules, ask(rules, next));
+  const { state: next, rejected } = fill(rules, push(state, { role: "user", text }), values);
+  const touched = [...state.touched, ...Object.keys(values)];
+  return revealAsking(rules, ask(rules, { ...explain(next, rejected), touched }));
 }
 
 function skip(rules: Rules, state: State): State {
@@ -293,7 +316,7 @@ function reduce(options: ChatFormOptions, state: State, action: Action): State {
     case "settle":
       return leaveField(options, state, action.leavesForm);
     case "say":
-      return push(state, { role: "user", text: action.text });
+      return { ...push(state, { role: "user", text: action.text }), touched: [] };
     case "answer":
       return answer(options, state, action.values);
     case "reply":

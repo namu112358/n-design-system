@@ -117,6 +117,37 @@ export const InstructInChat = meta.story({
   },
 });
 
+/** 返答を待つ間に入力画面で入れた値は、返答で上書きしない */
+export const EditWhileResponding = meta.story({
+  play: async ({ canvas }) => {
+    const { app, log, composer } = parts(canvas);
+    await userEvent.type(composer, "青葉商事{Enter}");
+    const company = app.getByLabelText("会社名");
+    await userEvent.type(company, "みなと製作所");
+    await waitFor(() => expect(log).toHaveTextContent("「会社名」は、先に入れた値を残しました"), { timeout: 3000 });
+    await expect(company).toHaveValue("みなと製作所");
+  },
+});
+
+export const InvalidDate = meta.story({
+  play: async ({ canvas }) => {
+    const { app, log, composer } = parts(canvas);
+    await userEvent.type(composer, "搬入する日を 2030-02-31 にして{Enter}");
+    await waitFor(() => expect(log).toHaveTextContent("「搬入する日」には入れていません。"), { timeout: 3000 });
+    await expect(app.getByLabelText("搬入する日")).toHaveValue("");
+  },
+});
+
+/** 表の一部をアプリ画面で入れると、チャットの中の表にも出る */
+export const PartialTable = meta.story({
+  play: async ({ canvas }) => {
+    const { app, prompt } = parts(canvas);
+    while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+    await userEvent.type(app.getByRole("textbox", { name: "1 日目 説明" }), "4");
+    await waitFor(() => expect(prompt.getByRole("textbox", { name: "1 日目 説明" })).toHaveValue("4"));
+  },
+});
+
 export const SkipAndUndo = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const { app, prompt } = parts(canvas);

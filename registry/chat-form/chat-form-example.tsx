@@ -1,7 +1,7 @@
 "use client";
 
 import { FilePenIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AiWorkspace } from "@/components/ai-workspace";
 import { FormPage, FormPageSection } from "@/components/form-page";
@@ -147,6 +147,7 @@ export function ChatFormExample() {
   );
 }
 
+/** values は、結果を出したときの値。変わったら結果を消す */
 type SaveResult = { tone: "success" | "error"; text: string; values: FormValues; errors: Errors };
 
 function ApplicationForm({ form }: { form: ChatForm }) {
@@ -154,6 +155,12 @@ function ApplicationForm({ form }: { form: ChatForm }) {
   const [savedValues, setSavedValues] = useState<FormValues>({});
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
+
+  // 保存している間に変わった値
+  const latest = useRef(values);
+  useEffect(() => {
+    latest.current = values;
+  }, [values]);
 
   const visible = fields.filter((field) => isVisible(field, values));
   const required = visible.filter((field) => !field.optional);
@@ -176,9 +183,9 @@ function ApplicationForm({ form }: { form: ChatForm }) {
       await save(values);
       setSavedValues(values);
       form.confirmSources();
-      setResult({ tone: "success", text: "保存しました。", values, errors: {} });
+      setResult({ tone: "success", text: "保存しました。", values: latest.current, errors: {} });
     } catch {
-      setResult({ tone: "error", text: "保存できませんでした。もう一度お試しください。", values, errors: {} });
+      setResult({ tone: "error", text: "保存できませんでした。もう一度お試しください。", values: latest.current, errors: {} });
     } finally {
       setIsSaving(false);
     }

@@ -128,7 +128,9 @@ type PromptFieldProps = { id: string; form: ChatForm; field: FieldDef; onAnswer:
 
 function PromptField({ id, form, field, onAnswer }: PromptFieldProps) {
   const keys = keysOf(field);
-  const [draft, setDraft] = useState<FormValues>(() => Object.fromEntries(keys.map((key) => [key, form.values[key]])));
+  const [changes, setChanges] = useState<FormValues>({});
+  // 表の一部をアプリ画面で入れたら、ここにも出す
+  const draft: FormValues = Object.fromEntries(keys.map((key) => [key, key in changes ? changes[key] : form.values[key]]));
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
 
   if (field.type === "select" || field.type === "radio") {
@@ -157,7 +159,7 @@ function PromptField({ id, form, field, onAnswer }: PromptFieldProps) {
   }
 
   const change = (key: string, value: FormValues[string]) => {
-    setDraft((current) => ({ ...current, [key]: value }));
+    setChanges((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
