@@ -9,7 +9,7 @@
       "title": "Empty State",
       "description": "データがまだないときに表示する画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0"
+        "@n-design-system/ui@0.12.0"
       ],
       "files": [
         {
@@ -24,7 +24,7 @@
       "title": "AI Workspace",
       "description": "サイドバー、ヘッダー、AI チャット欄、アプリ画面を並べた SaaS の画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -56,7 +56,7 @@
       "title": "Form Page",
       "description": "節の一覧、入力の進み具合、未入力の絞り込み、いつも見える保存ボタンを備えた、項目の多い入力画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -80,7 +80,7 @@
       "title": "Settings Page",
       "description": "節ごとに入力欄と保存ボタンを並べた設定画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0"
+        "@n-design-system/ui@0.12.0"
       ],
       "files": [
         {
@@ -99,7 +99,7 @@
       "title": "List Page",
       "description": "見出し、追加ボタン、表と、読み込み中・0 件・失敗の表示をそろえた一覧画面のひな型。検索、絞り込み、並べ替え、行の詳細が付いた台帳にもできる",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -127,7 +127,7 @@
       "title": "App Shell",
       "description": "サイドバーのメニュー、ヘッダー、アプリ画面を並べた管理画面の枠のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -147,7 +147,7 @@
       "title": "Next Steps",
       "description": "済みの印と開閉が付いた、ホームに置く「はじめの準備」と「次にやること」の案内のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -167,7 +167,7 @@
       "title": "Chat Form",
       "description": "AI チャットの答えがフォームに入り、フォームで入れた項目はチャットが飛ばす、連動する入力画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.11.0",
+        "@n-design-system/ui@0.12.0",
         "lucide-react@^1.96.0"
       ],
       "files": [

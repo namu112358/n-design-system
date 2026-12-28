@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/namu112358/n-design-system/compare/0.11.0...0.12.0) (2026-12-28)
+
+
+### Features
+
+* チャットと入力画面が連動するテンプレート chat-form を追加 ([#35](https://github.com/namu112358/n-design-system/issues/35)) ([8edfff3](https://github.com/namu112358/n-design-system/commit/8edfff31eb8023c40e2bb71e81b25fb366e7c208))
+
 ## [0.11.0](https://github.com/namu112358/n-design-system/compare/0.10.0...0.11.0) (2026-12-28)
 
 
