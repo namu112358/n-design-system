@@ -88,6 +88,26 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:component",
+      "title": "App Shell",
+      "description": "サイドバーのメニュー、ヘッダー、アプリ画面を並べた管理画面の枠のひな型",
+      "dependencies": [
+        "@n-design-system/ui@0.7.0",
+        "lucide-react@^1.96.0"
+      ],
+      "files": [
+        {
+          "path": "registry/app-shell/app-shell.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/app-shell/app-shell-example.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
