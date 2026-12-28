@@ -215,7 +215,17 @@ export function FormPageExample({ title }: { title?: string }) {
         <FormPageSection key={section.id} {...section}>
           {fields.length === 0 && <p className="text-muted-foreground text-sm">すべて入力済みです。</p>}
           {fields.map((field) => (
-            <FormPageField key={field.id} field={field} values={values} errors={errors} onChange={change} />
+            <FormPageField
+              key={field.id}
+              field={field}
+              values={values}
+              errors={errors}
+              onChange={(key, value) => {
+                // 間違いがあって出てきた項目も、直し始めた途端に消えないようにする
+                setHiddenIds((ids) => ids?.filter((id) => id !== field.id) ?? null);
+                change(key, value);
+              }}
+            />
           ))}
         </FormPageSection>
       ))}

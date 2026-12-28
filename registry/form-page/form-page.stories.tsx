@@ -151,6 +151,21 @@ export const OutOfRange = meta.story({
   },
 });
 
+export const FixHiddenInput = meta.story({
+  play: async ({ canvas }) => {
+    const email = () => canvas.getByRole("textbox", { name: "メールアドレス" });
+    await userEvent.clear(email());
+    await userEvent.type(email(), "sato");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "未入力の項目だけを表示" }));
+    await expect(canvas.queryByRole("textbox", { name: "メールアドレス" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
+    await waitFor(() => expect(email()).toHaveFocus());
+    await userEvent.type(email(), "@example.com");
+    await expect(email()).toHaveValue("sato@example.com");
+    await expect(email()).toHaveFocus();
+  },
+});
+
 export const EditWhileSaving = meta.story({
   play: async ({ canvas }) => {
     const summary = canvas.getByRole("textbox", { name: "紹介文" });
