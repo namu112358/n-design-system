@@ -9,7 +9,7 @@
       "title": "Empty State",
       "description": "データがまだないときに表示する画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.6.0"
+        "@n-design-system/ui@0.6.1"
       ],
       "files": [
         {
@@ -24,7 +24,7 @@
       "title": "AI Workspace",
       "description": "サイドバー、ヘッダー、AI チャット欄、アプリ画面を並べた SaaS の画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.6.0",
+        "@n-design-system/ui@0.6.1",
         "lucide-react@^1.96.0"
       ],
       "files": [
@@ -56,7 +56,7 @@
       "title": "Settings Page",
       "description": "節ごとに入力欄と保存ボタンを並べた設定画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.6.0"
+        "@n-design-system/ui@0.6.1"
       ],
       "files": [
         {
