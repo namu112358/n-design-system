@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/namu112358/n-design-system/compare/0.10.0...0.11.0) (2026-12-28)
+
+
+### Features
+
+* 検索、絞り込み、行の詳細が付いた台帳の一覧を追加 ([#36](https://github.com/namu112358/n-design-system/issues/36)) ([421013d](https://github.com/namu112358/n-design-system/commit/421013daf4f65916741b1fa685d688a993945605))
+
 ## [0.10.0](https://github.com/namu112358/n-design-system/compare/0.9.1...0.10.0) (2026-12-28)
 
 
