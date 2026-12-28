@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/namu112358/n-design-system/compare/0.8.1...0.9.0) (2026-12-28)
+
+
+### Features
+
+* 項目の多い入力画面のテンプレートと、使う部品を追加 ([#29](https://github.com/namu112358/n-design-system/issues/29)) ([1ed8a1c](https://github.com/namu112358/n-design-system/commit/1ed8a1cceea7d4da2f014feac597a23a24e7ffbe))
+
 ## [0.8.1](https://github.com/namu112358/n-design-system/compare/0.8.0...0.8.1) (2026-12-28)
 
 
