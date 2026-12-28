@@ -28,11 +28,37 @@ import { Button } from "@n-design-system/ui";
 <Button variant="outline">保存する</Button>;
 ```
 
+### サイドバーのメニューを 2 段にする
+
+```tsx
+<SidebarContent>
+  {/* 見出しを押すと、まとまりごと開閉する */}
+  <SidebarGroupCollapsible label="ワークスペース">
+    <SidebarMenu>
+      {/* 親の項目を押すと、子の項目が開く */}
+      <SidebarMenuCollapsible icon={<SettingsIcon />} label="設定" isActive>
+        <SidebarMenuSubItem>
+          <SidebarMenuSubButton href="/settings/members" isActive aria-current="page">
+            メンバー
+          </SidebarMenuSubButton>
+        </SidebarMenuSubItem>
+      </SidebarMenuCollapsible>
+    </SidebarMenu>
+  </SidebarGroupCollapsible>
+</SidebarContent>
+```
+
+- `SidebarMenuCollapsible` の `isActive` には、いまいる画面が子の中にあるかを渡します。`true` なら最初から開き、閉じている間は親の項目に色が付きます。
+- `<Sidebar collapsible="icon">` をアイコンだけに畳むと、子の項目は、親のアイコンを押したときに横に出ます。見出しは隠れるので、閉じたまとまりの項目も表示します。
+- 開閉の状態を保存したいときは、`open` と `onOpenChange` を渡します。
+
+### テンプレートを取り込む
+
 テンプレートは、必ずタグを付けて取り込みます。
 
 <!-- x-release-please-start-version -->
 ```sh
-npx shadcn add namu112358/n-design-system/empty-state#0.5.0
+npx shadcn add namu112358/n-design-system/empty-state#0.6.0
 ```
 <!-- x-release-please-end -->
 

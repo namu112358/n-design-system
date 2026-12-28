@@ -6,6 +6,7 @@ export * from "./components/input.js";
 export * from "./components/input-group.js";
 export * from "./components/notice.js";
 export * from "./components/sidebar.js";
+export * from "./components/sidebar-collapsible.js";
 export * from "./components/tabs.js";
 export * from "./components/textarea.js";
 export { cn } from "./lib/utils.js";
