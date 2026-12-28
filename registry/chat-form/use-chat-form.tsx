@@ -225,7 +225,8 @@ function applyReply(rules: Rules, state: State, { reply, askedId }: Extract<Acti
     next = push(next, { role: "note", text: `${quote(result.filled)}に入れました${only ? `: ${only}` : ""}` });
   }
   next = explain(next, result.rejected);
-  if (reply.skip && askedId && findAsking(rules, next)?.id === askedId) next = { ...next, skipped: [...next.skipped, askedId] };
+  const asked = rules.fields.find((field) => field.id === askedId);
+  if (reply.skip && asked && !keysOf(asked).some((key) => state.touched.includes(key))) next = { ...next, skipped: [...next.skipped, asked.id] };
   next = ask(rules, next);
   // 聞いていない項目に入れたときは、そこを見せる
   const isAnswer = result.filled.length === 0 || others.length < result.filled.length;

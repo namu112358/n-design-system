@@ -129,6 +129,16 @@ export const EditWhileResponding = meta.story({
   },
 });
 
+export const EditWhileSkipping = meta.story({
+  play: async ({ canvas }) => {
+    const { app, composer } = parts(canvas);
+    await userEvent.type(composer, "あとで{Enter}");
+    await userEvent.type(app.getByLabelText("会社名"), "みなと");
+    await waitFor(() => expect(canvas.queryByText("考えています…")).toBeNull(), { timeout: 3000 });
+    await expect(app.queryByText("あとで")).toBeNull();
+  },
+});
+
 export const InvalidDate = meta.story({
   play: async ({ canvas }) => {
     const { app, log, composer } = parts(canvas);
