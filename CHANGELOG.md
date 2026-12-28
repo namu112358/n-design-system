@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/namu112358/n-design-system/compare/v0.3.0...0.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* インストールした版の Storybook が表示されるようにタグから v を外す ([#12](https://github.com/namu112358/n-design-system/issues/12)) ([81398ed](https://github.com/namu112358/n-design-system/commit/81398ed1209e3d7d639984329205de7b8e0eadf8))
+
 ## [0.3.0](https://github.com/namu112358/n-design-system/compare/v0.2.0...v0.3.0) (2026-12-28)
 
 
