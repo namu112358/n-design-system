@@ -167,7 +167,7 @@
       "title": "Chat Form",
       "description": "AI チャットの答えがフォームに入り、フォームで入れた項目はチャットが飛ばす、連動する入力画面のひな型",
       "dependencies": [
-        "@n-design-system/ui@0.10.0",
+        "@n-design-system/ui@0.11.0",
         "lucide-react@^1.96.0"
       ],
       "files": [
