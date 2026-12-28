@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/namu112358/n-design-system/compare/0.6.0...0.6.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* 設定画面で、保存できた入力欄に赤い枠を残さない ([#21](https://github.com/namu112358/n-design-system/issues/21)) ([a4c6bc4](https://github.com/namu112358/n-design-system/commit/a4c6bc42cbaca3ff328cc03176cab6a9f1e9f4ab))
+
 ## [0.6.0](https://github.com/namu112358/n-design-system/compare/0.5.0...0.6.0) (2026-12-28)
 
 
