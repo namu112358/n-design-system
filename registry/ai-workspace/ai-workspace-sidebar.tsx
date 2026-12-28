@@ -125,7 +125,7 @@ export function AiWorkspaceSidebar({
                 <ChevronsUpDownIcon className="ml-auto" />
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" className="min-w-48">
-                <DropdownMenuItem onClick={onOpenAccount}>アカウント設定</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => selectAndClose(onOpenAccount)}>アカウント設定</DropdownMenuItem>
                 <DropdownMenuItem onClick={onSignOut}>ログアウト</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

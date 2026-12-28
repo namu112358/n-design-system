@@ -61,6 +61,31 @@ export const SendMessage = meta.story({
   },
 });
 
+export const ReplyWhileClosed = meta.story({
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "メッセージ" });
+    const log = canvas.getByRole("log", { name: "会話" });
+    await userEvent.type(input, "長い文{Shift>}" + "{Enter}".repeat(40) + "{/Shift}終わり{Enter}");
+    await userEvent.click(canvas.getByRole("button", { name: "チャット" }));
+    await waitFor(() => expect(log).toHaveTextContent(/ダミーの返答/), { timeout: 3000 });
+    await userEvent.click(canvas.getByRole("button", { name: "チャット" }));
+    await expect(log.scrollTop).toBeGreaterThan(0);
+    await expect(log.scrollHeight - log.clientHeight - log.scrollTop).toBeLessThan(2);
+  },
+});
+
+export const NarrowAccount = meta.story({
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvas }) => {
+    const body = within(document.body);
+    await userEvent.click(canvas.getByRole("button", { name: "サイドバーを開閉する" }));
+    await userEvent.click(await body.findByRole("button", { name: "山田 花子のメニュー" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "アカウント設定" }));
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+    await expect(canvas.getByLabelText("アプリ画面")).toBeVisible();
+  },
+});
+
 export const Narrow = meta.story({
   globals: { viewport: { value: "mobile1" } },
   play: async ({ canvas }) => {

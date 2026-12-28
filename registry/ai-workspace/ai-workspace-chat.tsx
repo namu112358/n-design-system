@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 export type AiChatMessage = { id: string; role: "user" | "assistant"; text: string };
 
 type AiWorkspaceChatProps = {
+  open: boolean;
   title: string;
   messages: AiChatMessage[];
   isResponding: boolean;
@@ -23,6 +24,7 @@ type AiWorkspaceChatProps = {
 };
 
 export function AiWorkspaceChat({
+  open,
   title,
   messages,
   isResponding,
@@ -35,7 +37,7 @@ export function AiWorkspaceChat({
   const SideIcon = side === "left" ? PanelRightIcon : PanelLeftIcon;
 
   return (
-    <section aria-label="AI チャット" className={`min-w-0 flex-col ${className}`}>
+    <section aria-label="AI チャット" className={`min-w-0 flex-col ${open ? "flex" : "hidden"} ${className}`}>
       <div className="flex h-11 shrink-0 items-center gap-2 px-4">
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h2>
         {/* 狭い画面では 1 列になり、左右の区別がない */}
@@ -50,19 +52,20 @@ export function AiWorkspaceChat({
           <SideIcon />
         </Button>
       </div>
-      <ChatLog messages={messages} isResponding={isResponding} />
+      <ChatLog open={open} messages={messages} isResponding={isResponding} />
       <ChatComposer isResponding={isResponding} onSend={onSend} />
     </section>
   );
 }
 
-function ChatLog({ messages, isResponding }: Pick<AiWorkspaceChatProps, "messages" | "isResponding">) {
+function ChatLog({ open, messages, isResponding }: Pick<AiWorkspaceChatProps, "open" | "messages" | "isResponding">) {
   const logRef = useRef<HTMLDivElement>(null);
 
+  // 閉じている間はスクロールできないので、開いたときにも末尾へ移す
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, isResponding]);
+  }, [open, messages, isResponding]);
 
   return (
     <div

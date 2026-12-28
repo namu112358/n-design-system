@@ -68,7 +68,7 @@ export function AiWorkspaceExample({ defaultChatSide }: { defaultChatSide?: "lef
   const [activeMenuId, setActiveMenuId] = useState("dashboard");
   const [chats, setChats] = useState(initialChats);
   const [activeChatId, setActiveChatId] = useState("sales");
-  const [respondingId, setRespondingId] = useState<string>();
+  const [respondingIds, setRespondingIds] = useState<string[]>([]);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId)!;
   const title = menu.find((item) => item.id === activeMenuId)!.label;
@@ -95,10 +95,10 @@ export function AiWorkspaceExample({ defaultChatSide }: { defaultChatSide?: "lef
 
   function send(text: string) {
     append(activeChatId, "user", text);
-    setRespondingId(activeChatId);
+    setRespondingIds((ids) => [...ids, activeChatId]);
     setTimeout(() => {
       append(activeChatId, "assistant", "これはダミーの返答です。ここに AI の返答を表示します。");
-      setRespondingId(undefined);
+      setRespondingIds((ids) => ids.filter((id) => id !== activeChatId));
     }, 800);
   }
 
@@ -123,7 +123,7 @@ export function AiWorkspaceExample({ defaultChatSide }: { defaultChatSide?: "lef
       onSignOut={() => {}}
       chatTitle={activeChat.title}
       messages={activeChat.messages}
-      isResponding={respondingId === activeChatId}
+      isResponding={respondingIds.includes(activeChatId)}
       onSend={send}
       defaultChatSide={defaultChatSide}
     >

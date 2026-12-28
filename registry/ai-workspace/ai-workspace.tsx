@@ -34,6 +34,11 @@ export function AiWorkspace({
   const [chatOpen, setChatOpen] = useState(true);
   const [chatSide, setChatSide] = useState(defaultChatSide);
 
+  // 狭い画面ではチャット欄がアプリ画面を覆うので、閉じてアプリ画面を見せる
+  function revealApp() {
+    if (window.matchMedia("(width < 64rem)").matches) setChatOpen(false);
+  }
+
   function toggleChatSide() {
     const next = chatSide === "left" ? "right" : "left";
     setChatSide(next);
@@ -46,8 +51,11 @@ export function AiWorkspace({
         {...sidebar}
         onMenuSelect={(id) => {
           sidebar.onMenuSelect(id);
-          // 狭い画面ではチャット欄がアプリ画面を覆うので、閉じて選んだ画面を見せる
-          if (window.matchMedia("(width < 64rem)").matches) setChatOpen(false);
+          revealApp();
+        }}
+        onOpenAccount={() => {
+          sidebar.onOpenAccount();
+          revealApp();
         }}
         onChatSelect={(id) => {
           sidebar.onChatSelect(id);
@@ -77,10 +85,10 @@ export function AiWorkspace({
           <AiWorkspaceChat
             key={sidebar.activeChatId}
             className={[
-              chatOpen ? "flex" : "hidden",
               "w-full lg:w-96 lg:shrink-0",
               chatSide === "left" ? "lg:border-r" : "lg:order-last lg:border-l",
             ].join(" ")}
+            open={chatOpen}
             title={chatTitle}
             messages={messages}
             isResponding={isResponding}
