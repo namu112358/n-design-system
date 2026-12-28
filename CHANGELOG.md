@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/namu112358/n-design-system/compare/0.3.1...0.4.0) (2026-12-28)
+
+
+### Features
+
+* AI チャット付きの SaaS 画面テンプレートを追加する ([#10](https://github.com/namu112358/n-design-system/issues/10)) ([e51b7ce](https://github.com/namu112358/n-design-system/commit/e51b7ceae093b44b98b275627671957e9e109aca))
+
 ## [0.3.1](https://github.com/namu112358/n-design-system/compare/v0.3.0...0.3.1) (2026-12-28)
 
 
