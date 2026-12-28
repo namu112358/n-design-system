@@ -51,6 +51,20 @@ function FieldLabel({
   )
 }
 
+/** Checkbox や RadioGroupItem と、その FieldLabel を 1 組ずつ囲む */
+function FieldItem({
+  className,
+  ...props
+}: Omit<FieldPrimitive.Item.Props, "className"> & { className?: string }) {
+  return (
+    <FieldPrimitive.Item
+      data-slot="field-item"
+      className={cn("flex items-center gap-2", className)}
+      {...props}
+    />
+  )
+}
+
 /** select など、ほかの要素を入力欄にする。例: <FieldControl render={<select />} /> */
 function FieldControl(props: FieldPrimitive.Control.Props) {
   return <FieldPrimitive.Control data-slot="field-control" {...props} />
@@ -92,4 +106,4 @@ function FieldError({
   )
 }
 
-export { Field, FieldLabel, FieldControl, FieldDescription, FieldError }
+export { Field, FieldItem, FieldLabel, FieldControl, FieldDescription, FieldError }
