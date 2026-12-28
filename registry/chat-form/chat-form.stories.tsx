@@ -1,7 +1,8 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../.storybook/preview";
 import { ChatFormExample } from "./chat-form-example";
+import { useChatForm } from "./use-chat-form";
 
 const meta = preview.meta({
   title: "Templates/ChatForm",
@@ -163,6 +164,98 @@ export const PartialTable = meta.story({
     while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
     await userEvent.type(app.getByRole("textbox", { name: "1 日目 説明" }), "4");
     await waitFor(() => expect(prompt.getByRole("textbox", { name: "1 日目 説明" })).toHaveValue("4"));
+  },
+});
+
+const openPopup = async (canvas: Canvas) => {
+  const { prompt } = parts(canvas);
+  while (!prompt.queryByRole("table")) await userEvent.click(prompt.getByRole("button", { name: "あとで" }));
+  await userEvent.click(prompt.getByRole("button", { name: "大きく開く" }));
+  return within(await screen.findByRole("dialog", { name: "会場に来る人数を、日ごとに教えてください。" }));
+};
+
+/** チャットの幅に収まらない表は、ポップアップで大きく開く */
+export const Popup = meta.story({
+  parameters: { chromatic: { disableSnapshot: false } },
+  play: async ({ canvas }) => {
+    const { app, prompt } = parts(canvas);
+    const popup = await openPopup(canvas);
+    const box = popup.getByRole("table").parentElement!;
+    await expect(box.scrollWidth).toBe(box.clientWidth);
+    await userEvent.type(popup.getByRole("textbox", { name: "1 日目 説明" }), "4");
+    // 重ねた画面の後ろは読み上げの対象から外れるので、hidden も含めて探す
+    for (const place of [app, prompt]) {
+      await expect(place.getByRole("textbox", { name: "1 日目 説明", hidden: true })).toHaveValue("4");
+    }
+  },
+});
+
+/** 途中で閉じても値は残る。すべて入れて「次へ」を押すと、閉じて次へ進む */
+export const AnswerInPopup = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    const { app, log, prompt } = parts(canvas);
+    let popup = await openPopup(canvas);
+    await userEvent.click(popup.getByRole("button", { name: "次へ" }));
+    await expect(popup.getAllByText("まだ入っていません。")).toHaveLength(9);
+    await waitFor(() => expect(popup.getByRole("textbox", { name: "1 日目 説明" })).toHaveFocus());
+    await userEvent.keyboard("1");
+    await userEvent.click(popup.getByRole("button", { name: "閉じる" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(prompt.getByRole("textbox", { name: "1 日目 説明" })).toHaveValue("1");
+    await expect(prompt.getByRole("button", { name: "大きく開く" })).toHaveFocus();
+
+    popup = await openPopup(canvas);
+    for (const input of popup.getAllByRole("textbox")) {
+      await userEvent.clear(input);
+      await userEvent.type(input, "2");
+    }
+    await userEvent.click(popup.getByRole("button", { name: "次へ" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(app.getByRole("textbox", { name: "3 日目 設営" })).toHaveValue("2");
+    await expect(log).toHaveTextContent("質問は以上です。");
+    await expect(askingLabel(canvasElement)).toBeUndefined();
+    await waitFor(() => expect(prompt.getByRole("button", { name: "ひとつ前の答えを取り消す" })).toHaveFocus());
+
+    // 取り消してこの質問に戻っても、ポップアップは開かない
+    await userEvent.keyboard("{Enter}");
+    await expect(prompt.getByRole("button", { name: "大きく開く" })).toBeVisible();
+    await expect(screen.queryByRole("dialog")).toBeNull();
+  },
+});
+
+const dates = [
+  { id: "start", label: "開始日", type: "date" as const },
+  { id: "end", label: "終了日", type: "date" as const },
+];
+
+function RelatedDates() {
+  const form = useChatForm({
+    fields: dates,
+    initialValues: { start: "2030-05-10" },
+    greeting: "日付を入れます。",
+    check: ({ start, end }) => ({
+      start: String(start) < "2030-01-01" ? "2030 年より後の日付にしてください。" : undefined,
+      end: end && start && end < start ? "開始日より後の日付にしてください。" : undefined,
+    }),
+    reply: async () => ({ values: { start: "2029-01-01", end: "2030-03-01" } }),
+  });
+  return (
+    <>
+      <button onClick={() => form.send("まとめて入れて")}>送る</button>
+      <output>{`${form.values.start} / ${form.values.end ?? "空"}`}</output>
+      <div role="log">{form.messages.map((message) => message.text).join("\n")}</div>
+    </>
+  );
+}
+
+/** 開始日を入れなかったときは、元の開始日と合わない終了日も入れない */
+export const RejectRelated = meta.story({
+  render: () => <RelatedDates />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "送る" }));
+    await waitFor(() => expect(canvas.getByRole("log")).toHaveTextContent("「終了日」には入れていません。開始日より後の日付にしてください。"));
+    await expect(canvas.getByRole("log")).toHaveTextContent("「開始日」には入れていません。2030 年より後の日付にしてください。");
+    await expect(canvas.getByRole("status")).toHaveTextContent("2030-05-10 / 空");
   },
 });
 

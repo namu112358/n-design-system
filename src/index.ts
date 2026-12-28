@@ -5,6 +5,7 @@ export * from "./components/button.js";
 export { buttonVariants } from "./components/button-variants.js";
 export * from "./components/checkbox.js";
 export * from "./components/confirm-dialog.js";
+export * from "./components/dialog.js";
 export * from "./components/dropdown-menu.js";
 export * from "./components/field.js";
 export * from "./components/input.js";
