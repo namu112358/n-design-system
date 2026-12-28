@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/namu112358/n-design-system/compare/v0.1.0...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* primary の既定色を青にする ([#6](https://github.com/namu112358/n-design-system/issues/6)) ([e8d5f00](https://github.com/namu112358/n-design-system/commit/e8d5f00e01c8fd8f35eff923672872abf4400be8))
+
 ## 0.1.0 (2026-12-28)
 
 

@@ -41,19 +41,17 @@ npx shadcn add namu112358/n-design-system/empty-state#v0.1.0
 
 `ai-workspace` は `AiWorkspaceExample` を表示すると、ダミーのデータで動きます。AI との通信や履歴の保存は、`ai-workspace-example.tsx` を手本にアプリ側でつないでください。
 
-### 含めていないコンポーネント
+### コンポーネントを増やすとき
 
-次のものは専用のライブラリに依存するため、パッケージに含めていません。必要なアプリで `npx shadcn add <名前>` を実行して取り込んでください。
-
-calendar、carousel、chart、code-block、command、input-otp、message-scroller、questionnaire、resizable、sonner(代わりに `Toaster` と `toast` があります)
+いまは、テンプレートで使う Button、Sidebar、InputGroup、Bubble、DropdownMenu だけを公開しています。ほかの shadcn/ui のコンポーネントは、必要になったときに `src/components/` へ足し、`src/index.ts` から公開します。Input や Tooltip などは、上の部品が内部で使うだけなので公開していません。
 
 ## テーマ
 
 アプリ側の CSS で変数の値だけを上書きします。ダークテーマは、祖先の要素に `dark` クラスを付けると有効になります。`:root` で上書きした変数は、`.dark` でも指定してください。
 
 ```css
-:root { --primary: oklch(0.45 0.2 265); }
-.dark { --primary: oklch(0.8 0.12 265); }
+:root { --primary: oklch(0.43 0.11 155); }
+.dark { --primary: oklch(0.8 0.15 155); }
 ```
 
 使える変数は [`src/styles/styles.css`](src/styles/styles.css) にあります。
