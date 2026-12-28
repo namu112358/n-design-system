@@ -1,6 +1,6 @@
 {
   "name": "@n-design-system/ui",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "shadcn/ui と Base UI をもとにした React コンポーネント集",
   "type": "module",
   "repository": {

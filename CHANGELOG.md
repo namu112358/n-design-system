@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/namu112358/n-design-system/compare/0.9.0...0.9.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* テンプレートを Next.js の画面から読み込めるようにする ([#32](https://github.com/namu112358/n-design-system/issues/32)) ([2ee2675](https://github.com/namu112358/n-design-system/commit/2ee267524ed811093ad7d3813b80c156963585f1))
+
 ## [0.9.0](https://github.com/namu112358/n-design-system/compare/0.8.1...0.9.0) (2026-12-28)
 
 
