@@ -14,6 +14,13 @@ type AiWorkspaceProps = AiWorkspaceSidebarProps & {
   /** AI の返答を待っている間は true */
   isResponding?: boolean;
   onSend: (text: string) => void;
+  /** AI を使えないときの理由。渡すと、理由を出して送信を止める */
+  unavailableReason?: string;
+  /** 入力欄の下に出す注意書き */
+  inputNote?: string;
+  /** 最初にチャット欄を開いておくか。開閉を覚えておきたいときは、アプリで保存した値を渡す */
+  defaultChatOpen?: boolean;
+  onChatOpenChange?: (open: boolean) => void;
   /** 最初にチャット欄を置く側。選んだ側を覚えておきたいときは、アプリで保存した値を渡す */
   defaultChatSide?: "left" | "right";
   onChatSideChange?: (side: "left" | "right") => void;
@@ -30,6 +37,10 @@ export function AiWorkspace({
   messages,
   isResponding = false,
   onSend,
+  unavailableReason,
+  inputNote,
+  defaultChatOpen = true,
+  onChatOpenChange,
   defaultChatSide = "left",
   onChatSideChange,
   defaultChatWidth = DEFAULT_CHAT_WIDTH,
@@ -37,11 +48,17 @@ export function AiWorkspace({
   children,
   ...sidebar
 }: AiWorkspaceProps) {
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(defaultChatOpen);
   const [chatSide, setChatSide] = useState(defaultChatSide);
   const [chatWidth, setChatWidth] = useState(defaultChatWidth);
 
-  // 狭い画面ではチャット欄がアプリ画面を覆うので、閉じてアプリ画面を見せる
+  function changeChatOpen(open: boolean) {
+    setChatOpen(open);
+    if (open !== chatOpen) onChatOpenChange?.(open);
+  }
+
+  // 狭い画面ではチャット欄がアプリ画面を覆うので、閉じてアプリ画面を見せる。
+  // 利用者が選んだ開閉ではないので、onChatOpenChange では知らせない
   function revealApp() {
     if (window.matchMedia("(width < 64rem)").matches) setChatOpen(false);
   }
@@ -66,11 +83,11 @@ export function AiWorkspace({
         }}
         onChatSelect={(id) => {
           sidebar.onChatSelect(id);
-          setChatOpen(true);
+          changeChatOpen(true);
         }}
         onNewChat={() => {
           sidebar.onNewChat();
-          setChatOpen(true);
+          changeChatOpen(true);
         }}
       />
       <SidebarInset className="min-h-0 min-w-0">
@@ -81,7 +98,7 @@ export function AiWorkspace({
             variant={chatOpen ? "secondary" : "ghost"}
             size="sm"
             aria-expanded={chatOpen}
-            onClick={() => setChatOpen((open) => !open)}
+            onClick={() => changeChatOpen(!chatOpen)}
           >
             <MessageSquareIcon />
             チャット
@@ -101,6 +118,8 @@ export function AiWorkspace({
             messages={messages}
             isResponding={isResponding}
             onSend={onSend}
+            unavailableReason={unavailableReason}
+            inputNote={inputNote}
             side={chatSide}
             onToggleSide={toggleChatSide}
           />

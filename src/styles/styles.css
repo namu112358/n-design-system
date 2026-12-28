@@ -87,6 +87,12 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  /* ホバーの色。文字が明るければ黒、暗ければ白を混ぜる。--primary を何色にしても、文字との対比は下がらない */
+  --color-primary-hover: color-mix(
+    in oklab,
+    var(--primary),
+    oklch(from var(--primary-foreground) clamp(0, (0.6 - l) * 1000, 1) 0 0) 15%
+  );
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

@@ -3,9 +3,11 @@ import { Button } from "@n-design-system/ui";
 type EmptyStateProps = {
   title: string;
   description: string;
-  actionLabel: string;
-  onAction: () => void;
-};
+} & (
+  | { actionLabel: string; onAction: () => void }
+  // 追加できない人に見せるときは、ボタンを省く
+  | { actionLabel?: never; onAction?: never }
+);
 
 export function EmptyState({ title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
@@ -14,7 +16,7 @@ export function EmptyState({ title, description, actionLabel, onAction }: EmptyS
         <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-muted-foreground text-sm">{description}</p>
       </div>
-      <Button onClick={onAction}>{actionLabel}</Button>
+      {actionLabel && <Button onClick={onAction}>{actionLabel}</Button>}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../.storybook/preview";
 import { AiWorkspaceExample } from "./ai-workspace-example";
@@ -96,6 +96,43 @@ export const SendMessage = meta.story({
     // 送ったチャットが履歴に加わる
     const history = within(canvas.getByRole("navigation", { name: "チャット履歴" }));
     await expect(history.getByRole("button", { current: true })).toHaveTextContent("一行目");
+  },
+});
+
+export const ReplyWithChoice = meta.story({
+  play: async ({ canvas }) => {
+    const choices = within(canvas.getByRole("list", { name: "返答の候補" }));
+    await userEvent.click(choices.getByRole("button", { name: "先月と比べる" }));
+    const log = within(canvas.getByRole("log", { name: "会話" }));
+    await expect(log.getByText("先月と比べる")).toBeVisible();
+    // 答え終わった候補は残さない
+    await expect(canvas.queryByRole("list", { name: "返答の候補" })).toBeNull();
+    await waitFor(() => expect(log.getByText(/ダミーの返答/)).toBeVisible(), { timeout: 3000 });
+  },
+});
+
+export const Unavailable = meta.story({
+  args: { unavailableReason: "今月の利用の上限に達しました。来月 1 日から使えます。" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("上限に達しました");
+    await expect(canvas.queryByRole("list", { name: "返答の候補" })).toBeNull();
+    const input = canvas.getByRole("textbox", { name: "メッセージ" });
+    await userEvent.type(input, "質問{Enter}");
+    await expect(input).toHaveValue("質問");
+  },
+});
+
+export const RememberChatOpen = meta.story({
+  args: { defaultChatOpen: false, onChatOpenChange: fn() },
+  play: async ({ args, canvas }) => {
+    const chat = canvas.getByLabelText("AI チャット");
+    await expect(chat).not.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "チャット" }));
+    await expect(chat).toBeVisible();
+    await expect(args.onChatOpenChange).toHaveBeenLastCalledWith(true);
+    // 開いたままの操作では知らせない
+    await userEvent.click(canvas.getByRole("button", { name: "新しいチャット" }));
+    await expect(args.onChatOpenChange).toHaveBeenCalledOnce();
   },
 });
 
