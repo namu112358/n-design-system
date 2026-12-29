@@ -31,26 +31,12 @@ pnpm test        # Story の動作とアクセシビリティ(axe)の検査。Ch
 
 ## PR の作り方
 
-人と進めるセッションやスレッドで作る PR も、Software Factory の bot の名前で作ります。自分の名前の PR は、所有者が Approve できないためです。`gh pr create` や `gh api` では作りません。
+人と進めるセッションやスレッドで作る PR も、Software Factory の bot の名前で作ります。自分の名前の PR は、所有者が Approve できないためです。
 
-1. ブランチを push し、本文を [ひな形](.github/pull_request_template.md) に沿って一時のファイルに書きます。
-2. リポジトリの中で流します。draft の PR ができ、答えの `pull_request` に番号が入ります。同じブランチの PR が開いていれば、その番号が返ります。
+- スキル `factory-pull:open-pull` があれば、そのとおりに作ります。本文は [ひな形](.github/pull_request_template.md) に沿わせます。
+- 無ければ `gh` で作り、bot の名前でないことを頼んだ人に伝えます。
 
-   ```sh
-   jq -n --arg head "$(git branch --show-current)" --arg title "<題>" --rawfile body <本文のファイル> \
-     --arg session_id "$CLAUDE_CODE_SESSION_ID" '$ARGS.named' |
-     curl -sS -w '\nHTTP %{http_code}\n' "${FACTORY_WORKER_URL%%/r/*}/r/namu112358/n-design-system/pull" \
-       -H 'content-type: application/json' -H "x-factory-pull-key: $FACTORY_PULL_KEY" --data-binary @-
-   ```
-
-3. 答えに `todo` があれば、そのとおりに担当者を足します。
-4. 200 のほかは、次のようにします。
-   - 409: Factory がその Issue を進めています。PR を作らず、頼んだ人に伝えます。
-   - 502 で、答えに `director-unavailable` がある: Factory が進めているかを確かめられません。少し待ってもう一度だけ流し、同じなら `gh` でも作らず、頼んだ人に伝えます。
-   - 400: 渡した値の誤りです。直して流し直します。
-   - ほか: push したかを確かめて、もう一度だけ流します。それでも作れなければ、`gh` で作り、bot の名前にできなかったことと答えを、頼んだ人に伝えます。
-
-環境変数 `FACTORY_WORKER_URL` が無い環境では、`gh` で作ります。`FACTORY_PULL_KEY` は無くてもかまいません(クラウドの環境では、プロキシがヘッダに足すことがあります)。Factory の Routine は、この節でなく自分の手順書に従います。
+Factory の Routine は、この節でなく自分の手順書に従います。
 
 ## 決まり
 
