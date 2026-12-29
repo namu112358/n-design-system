@@ -6,6 +6,7 @@ shadcn/ui と Base UI をもとにした React の部品集です。部品は np
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm exec playwright install chromium   # 検査に使うブラウザ。Claude Code のクラウドの環境には入っているので流さない
 pnpm verify      # CI の check と同じ検査。PR を出す前に通す
 pnpm typecheck   # 型だけ
 pnpm test        # Story の動作とアクセシビリティ(axe)の検査。Chromium で流れる
@@ -35,6 +36,6 @@ pnpm test        # Story の動作とアクセシビリティ(axe)の検査。Ch
 - 見た目が変わる PR には、ライトとダークの、変更前と変更後の画像を付けます。
 - 部品やテンプレートを足す・変えるときは、Story も足す・直します。操作は `play` で確かめます。アクセシビリティの違反は、検査を外さずに直します。
 - 色は `src/styles/styles.css` の変数だけを使います。
-- `package.json` の `version`・`CHANGELOG.md`・`.release-please-manifest.json`・`registry.json` と README の版の番号は、Release Please が書きます。手で直しません。
+- `package.json` の `version`・`CHANGELOG.md`・`.release-please-manifest.json`・`registry.json` と README の版の番号は、Release Please が書きます。手で直しません。例外は `registry.json` に新しく足す項目で、`@n-design-system/ui@<版>` を `package.json` の版に合わせて書きます。
 - 公開のリポジトリです。社名・個人の情報・秘密の値を、コード・Story・Issue・PR に書きません。
 - `.github/`・`.mergify.yml` は、頼まれたときだけ変えます。

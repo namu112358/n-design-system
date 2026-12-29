@@ -34,6 +34,7 @@ queue_rules:
       - "#changes-requested-reviews-by = 0"
       - check-success = @github-actions/pr-title
       - check-success = @github-actions/check
+      - check-success = @github-actions/stale-approvals
       - check-success = qlty check
       - check-success = @pullfrog/pullfrog-approval
 
