@@ -1,5 +1,6 @@
-# 自動でマージするのは次の 2 種類
+# 自動でマージするのは次の 3 種類
 # - リポジトリの所有者と Dependabot の PR(検査の合格後。止めたいときは draft にする)
+# - Software Factory の PR(検査と Pullfrog のレビューの合格に加えて、所有者の Approve の後)
 # - Release Please のリリース用 PR
 # 外部の人の PR は対象外で、手動でマージする
 merge_queue:
@@ -19,6 +20,23 @@ queue_rules:
       - author = github-actions[bot]
       - head ~= ^release-please--
 
+  # main に入るとそのまま npm に公開されるため、AI が進めた変更は所有者が見てから入れる
+  - name: factory
+    merge_method: squash
+    batch_size: 1
+    commit_message_format:
+      title: pr-title
+      body: empty
+    queue_conditions:
+      - base = main
+      - author = n-factory-orchestrator[bot]
+      - approved-reviews-by = namu112358
+      - "#changes-requested-reviews-by = 0"
+      - check-success = @github-actions/pr-title
+      - check-success = @github-actions/check
+      - check-success = qlty check
+      - check-success = @pullfrog/pullfrog-approval
+
   - name: default
     merge_method: squash
     batch_size: 1
@@ -28,8 +46,9 @@ queue_rules:
       body: empty
     queue_conditions:
       - base = main
-      - check-success = title
-      - check-success = test
+      - -author = n-factory-orchestrator[bot]
+      - check-success = pr-title
+      - check-success = check
       - check-success = qlty check
 
 merge_protections_settings:
@@ -39,6 +58,9 @@ merge_protections_settings:
     - or:
         - author = namu112358
         - author = dependabot[bot]
+        - and:
+            - author = n-factory-orchestrator[bot]
+            - approved-reviews-by = namu112358
         - and:
             - author = github-actions[bot]
             - head ~= ^release-please--
