@@ -39,7 +39,7 @@ pnpm test        # Story の動作とアクセシビリティ(axe)の検査。Ch
    ```sh
    jq -n --arg head "$(git branch --show-current)" --arg title "<題>" --rawfile body <本文のファイル> \
      --arg session_id "$CLAUDE_CODE_SESSION_ID" '$ARGS.named' |
-     curl -sS -w '\nHTTP %{http_code}\n' "${FACTORY_WORKER_URL%/}/r/namu112358/n-design-system/pull" \
+     curl -sS -w '\nHTTP %{http_code}\n' "${FACTORY_WORKER_URL%%/r/*}/r/namu112358/n-design-system/pull" \
        -H 'content-type: application/json' -H "x-factory-pull-key: $FACTORY_PULL_KEY" --data-binary @-
    ```
 
