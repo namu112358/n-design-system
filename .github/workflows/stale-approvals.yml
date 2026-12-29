@@ -1,0 +1,33 @@
+name: Stale approvals
+
+# Software Factory の PR に commit が積まれたら、前の commit への Approve を取り消す。見ていない変更を npm に公開しないため。
+# Mergify は、このジョブが成功するまで Factory の PR をキューに入れない(.mergify.yml)
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  # 前の commit を見ている間に push されると、Approve が後から前の commit に付く
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  stale-approvals:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      # Mergify がキューの中で main を取り込む push では、中身が変わらないので残す
+      - if: github.event.pull_request.user.login == 'n-factory-orchestrator[bot]' && github.event.sender.login != 'mergify[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # 遅れて動いた古い実行が新しい Approve を取り消さないように、今の commit を読む
+          HEAD=$(gh api "$PULL" --jq .head.sha)
+          export HEAD
+          ids=$(gh api --paginate "$PULL/reviews" --jq '.[] | select(.state == "APPROVED" and .commit_id != env.HEAD) | .id')
+          for id in $ids; do
+            gh api -X PUT "$PULL/reviews/$id/dismissals" -f message='commit が積まれたので取り消しました。もう一度見てください。' --silent
+          done

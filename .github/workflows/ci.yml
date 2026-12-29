@@ -11,8 +11,9 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# ジョブの名前は、Mergify(.mergify.yml)と Software Factory が合否を読むときに使う。変えるなら両方を合わせる
 jobs:
-  title:
+  pr-title:
     runs-on: ubuntu-latest
     steps:
       - name: PR のタイトルが Conventional Commits の形式か確かめる
@@ -22,7 +23,7 @@ jobs:
           pattern='^(feat|fix|deps|docs|chore|ci|build|test|refactor|perf|style|revert)(\([^)]+\))?!?: .+'
           [[ "$TITLE" =~ $pattern ]] || { echo "::error::タイトルを feat: や fix: で始めてください"; exit 1; }
 
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

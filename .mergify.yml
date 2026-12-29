@@ -1,6 +1,8 @@
-# 自動でマージするのは次の 2 種類
-# - リポジトリの所有者と Dependabot の PR(検査の合格後。止めたいときは draft にする)
+# 自動でマージするのは次の 3 種類
+# - リポジトリの所有者と Dependabot の PR(検査の合格後)
+# - Software Factory の bot の PR(検査と Pullfrog のレビューの合格後。守りを弱めるものとリスクの高いものは、所有者の Approve の後)
 # - Release Please のリリース用 PR
+# どれも、ラベル hold を付けると止まり、外すと再開する
 # 外部の人の PR は対象外で、手動でマージする
 merge_queue:
   max_parallel_checks: 1
@@ -18,6 +20,36 @@ queue_rules:
       - base = main
       - author = github-actions[bot]
       - head ~= ^release-please--
+      - -label = hold
+
+  # Approve が要るかは、PR の本文の「区分」と Factory の管理画面の Merge Mode から、Factory がチェック merge-approval に書く。
+  # Merge Mode を選ぶまではチェックが付かず、どの PR も Approve を待つ
+  - name: factory
+    merge_method: squash
+    batch_size: 1
+    commit_message_format:
+      title: pr-title
+      body: empty
+    queue_conditions:
+      - base = main
+      - author = n-factory-orchestrator[bot]
+      - -draft
+      - -label = hold
+      - or:
+          - check-success = @n-factory-orchestrator/merge-approval
+          - approved-reviews-by = namu112358
+      # マージの条件を変える PR は、区分によらず Approve を待つ
+      - or:
+          - -files ~= ^(\.mergify\.yml$|\.github/)
+          - approved-reviews-by = namu112358
+      - "#changes-requested-reviews-by = 0"
+      # PR の側の版が動くので、書き換えた PR では Approve の取り消しを当てにできない。手動でマージする
+      - -files = .github/workflows/stale-approvals.yml
+      - check-success = @github-actions/pr-title
+      - check-success = @github-actions/check
+      - check-success = @github-actions/stale-approvals
+      - check-success = qlty check
+      - check-success = @pullfrog/pullfrog-approval
 
   - name: default
     merge_method: squash
@@ -28,17 +60,21 @@ queue_rules:
       body: empty
     queue_conditions:
       - base = main
-      - check-success = title
-      - check-success = test
+      - -author = n-factory-orchestrator[bot]
+      - -label = hold
+      - check-success = pr-title
+      - check-success = check
       - check-success = qlty check
 
 merge_protections_settings:
   auto_merge_conditions:
     - base = main
     - -draft
+    - -label = hold
     - or:
         - author = namu112358
         - author = dependabot[bot]
+        - author = n-factory-orchestrator[bot]
         - and:
             - author = github-actions[bot]
             - head ~= ^release-please--
