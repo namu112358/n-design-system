@@ -32,6 +32,8 @@ queue_rules:
       - author = n-factory-orchestrator[bot]
       - approved-reviews-by = namu112358
       - "#changes-requested-reviews-by = 0"
+      # PR の側の版が動くので、書き換えた PR では Approve の取り消しを当てにできない。手動でマージする
+      - -files = .github/workflows/stale-approvals.yml
       - check-success = @github-actions/pr-title
       - check-success = @github-actions/check
       - check-success = @github-actions/stale-approvals
