@@ -36,8 +36,8 @@ pnpm test        # Story の動作とアクセシビリティ(axe)の検査。Ch
 - スキル `factory-pull:open-pull` があれば、そのとおりに作ります。本文は [ひな形](.github/pull_request_template.md) に沿わせます。
 - 無ければ `gh` で作り、bot の名前でないことを頼んだ人に伝えます。
 - 本文に「区分」の行を書きます。[classify.md](https://github.com/namu112358/factory-orchestrator/blob/main/docs/jobs/classify.md) の「流れ」に従い、変更を書いていないサブエージェントに決めさせます。行が無い PR は、所有者の Approve を待ちます。
-- 検査と Pullfrog のレビューが通ったら Ready にします。区分が「守りを弱める」「リスクが高い」のほかなら、そのまま自動でマージされ、npm の公開まで進みます。先に見てほしいと頼まれた PR は、Ready にせずに待ちます。
-- ラベル `hold` は、人がマージを止める印です。外しません。
+- 検査と Pullfrog のレビューが通ったら Ready にします。区分が「守りを弱める」「リスクが高い」のほかなら、そのまま自動でマージされ、npm の公開まで進みます。先に見てほしいと頼まれた PR には、作ったらすぐラベル `hold` を付けます。draft のままにしても、Factory が Ready にすることがあるためです。
+- ラベル `hold` は、マージを止める印です。頼んだ人がよいと言うまで外しません。
 
 Factory の Routine は、この節でなく自分の手順書に従います。
 
