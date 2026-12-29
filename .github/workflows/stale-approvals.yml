@@ -5,6 +5,9 @@ name: Stale approvals
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+  # 前の commit を見ている間に push されると、Approve が後から前の commit に付く
+  pull_request_review:
+    types: [submitted]
 
 permissions: {}
 
@@ -18,11 +21,13 @@ jobs:
       - if: github.event.pull_request.user.login == 'n-factory-orchestrator[bot]' && github.event.sender.login != 'mergify[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
-          REVIEWS: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          ids=$(gh api --paginate "$REVIEWS" --jq '.[] | select(.state == "APPROVED" and .commit_id != env.HEAD) | .id')
+          # 遅れて動いた古い実行が新しい Approve を取り消さないように、今の commit を読む
+          HEAD=$(gh api "$PULL" --jq .head.sha)
+          export HEAD
+          ids=$(gh api --paginate "$PULL/reviews" --jq '.[] | select(.state == "APPROVED" and .commit_id != env.HEAD) | .id')
           for id in $ids; do
-            gh api -X PUT "$REVIEWS/$id/dismissals" -f message='commit が積まれたので取り消しました。もう一度見てください。' --silent
+            gh api -X PUT "$PULL/reviews/$id/dismissals" -f message='commit が積まれたので取り消しました。もう一度見てください。' --silent
           done
